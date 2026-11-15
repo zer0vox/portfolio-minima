@@ -4,13 +4,13 @@ import { profile } from "../data";
 
 const ACCENT = "#C3E41D";
 const nameClass =
-  "font-bold text-[64px] sm:text-[120px] md:text-[170px] lg:text-[210px] leading-[0.8] tracking-tighter uppercase justify-center whitespace-nowrap";
+  "font-bold text-[min(64px,14vw)] sm:text-[min(120px,24vh)] md:text-[min(170px,24vh)] lg:text-[min(210px,24vh)] leading-[0.95] sm:leading-[0.8] pb-[0.12em] tracking-tighter uppercase justify-center whitespace-nowrap";
 
 export default function Hero() {
   return (
-    <section id="top" className="relative min-h-screen flex flex-col">
-      {/* Centered name */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full px-4">
+    <section id="top" className="relative min-h-screen flex flex-col pt-24 sm:pt-28">
+      {/* Name: centred in the space left above the tagline, so the two can never overlap */}
+      <div className="flex-1 flex items-center justify-center w-full px-4">
         <div className="text-center">
           <BlurText
             text={profile.firstName}
@@ -32,7 +32,7 @@ export default function Hero() {
       </div>
 
       {/* Tagline */}
-      <div className="absolute bottom-24 sm:bottom-28 md:bottom-32 lg:bottom-36 left-1/2 -translate-x-1/2 w-full px-6">
+      <div className="w-full px-6 pt-4 pb-20 sm:pb-24 md:pb-28 lg:pb-32 flex flex-col items-center gap-5 sm:gap-6">
         <div className="flex justify-center">
           <BlurText
             text={profile.tagline}

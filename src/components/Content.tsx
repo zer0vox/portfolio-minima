@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import Section, { Chips } from "./Section";
 import {
   profile,
@@ -148,6 +148,16 @@ export default function Content() {
             >
               {profile.githubLabel}
               <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </li>
+          <li>
+            <a
+              href={profile.cv}
+              download={profile.cvFileName}
+              className="inline-flex items-center gap-1 text-fg hover:text-accent transition-colors"
+            >
+              Download CV (PDF)
+              <Download className="w-4 h-4" />
             </a>
           </li>
           <li className="text-muted">{profile.location}</li>

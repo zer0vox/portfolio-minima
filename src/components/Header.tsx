@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { useTheme } from "../theme";
 import { menuItems, profile } from "../data";
 import SignatureMark from "./SignatureMark";
@@ -73,9 +73,9 @@ export default function Header() {
       }`}
     >
       <nav
-        className={`flex items-center w-full mx-auto justify-between gap-3 pointer-events-auto rounded-full border transition-all duration-500 ease-out ${
+        className={`grid grid-cols-[1fr_auto_1fr] items-center w-full mx-auto gap-3 pointer-events-auto rounded-full border transition-all duration-500 ease-out ${
           scrolled
-            ? "max-w-[320px] sm:max-w-[360px] border-line px-4 py-2 shadow-xl backdrop-blur-xl"
+            ? "max-w-[340px] sm:max-w-[400px] border-line px-4 py-2 shadow-xl backdrop-blur-xl"
             : "max-w-screen-2xl border-transparent px-0 py-0"
         }`}
         style={
@@ -85,7 +85,7 @@ export default function Header() {
         }
       >
         {/* Menu button + dropdown */}
-        <div className="relative">
+        <div className="relative justify-self-start">
           <button
             ref={buttonRef}
             type="button"
@@ -145,23 +145,37 @@ export default function Header() {
           />
         </a>
 
-        {/* Theme toggle */}
-        <button
-          type="button"
-          onClick={toggle}
-          className={`relative w-16 h-8 rounded-full hover:opacity-80 transition-all duration-500 origin-right ${scrolled ? "scale-[0.82]" : ""}`}
-          style={{ backgroundColor: isDark ? "hsl(0 0% 15%)" : "hsl(0 0% 85%)" }}
-          aria-label="Toggle colour theme"
-          aria-pressed={isDark}
-        >
-          <span
-            className="absolute top-1 left-1 w-6 h-6 rounded-full transition-transform duration-300"
-            style={{
-              backgroundColor: isDark ? "hsl(0 0% 100%)" : "hsl(0 0% 10%)",
-              transform: isDark ? "translateX(2rem)" : "translateX(0)",
-            }}
-          />
-        </button>
+        {/* CV download (always in reach) + theme toggle */}
+        <div className="flex items-center justify-self-end gap-2 sm:gap-3">
+          <a
+            href={profile.cv}
+            download={profile.cvFileName}
+            aria-label="Download CV (PDF)"
+            className={`inline-flex items-center gap-1.5 rounded-full border border-line font-mono uppercase tracking-wider text-fg transition-all duration-300 hover:border-transparent hover:bg-accent hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              scrolled ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs"
+            }`}
+          >
+            <Download className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
+            CV
+          </a>
+
+          <button
+            type="button"
+            onClick={toggle}
+            className={`relative w-16 h-8 rounded-full hover:opacity-80 transition-all duration-500 origin-right ${scrolled ? "scale-[0.82]" : ""}`}
+            style={{ backgroundColor: isDark ? "hsl(0 0% 15%)" : "hsl(0 0% 85%)" }}
+            aria-label="Toggle colour theme"
+            aria-pressed={isDark}
+          >
+            <span
+              className="absolute top-1 left-1 w-6 h-6 rounded-full transition-transform duration-300"
+              style={{
+                backgroundColor: isDark ? "hsl(0 0% 100%)" : "hsl(0 0% 10%)",
+                transform: isDark ? "translateX(2rem)" : "translateX(0)",
+              }}
+            />
+          </button>
+        </div>
       </nav>
     </header>
   );

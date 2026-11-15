@@ -24,6 +24,7 @@ const columns: FooterColumn[] = [
     links: [
       { label: profile.email, href: `mailto:${profile.email}` },
       { label: profile.githubLabel, href: profile.github },
+      { label: "Download CV", href: profile.cv },
     ],
   },
 ];
