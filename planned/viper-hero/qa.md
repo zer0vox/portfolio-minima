@@ -2,7 +2,41 @@
 
 Tested the local build and the production release on 16 December 2026. WebKit on Windows still has occasional long frame intervals. Actual iPad Safari performance remains unverified.
 
-## Production release 62b4d094
+## Production via GitHub
+
+Cloudflare Pages built [commit 1fb5064](https://github.com/zer0vox/portfolio-minima/commit/1fb5064eb27918d4aa5cfa2ba210df7970c8baa3) as [deployment 8fcfa534](https://8fcfa534.portfolio-minima.pages.dev/). The GitHub tree hash matched the local tree. The first automatic build tried to publish the repository root, including the 25.6 MiB source GLB, and failed. The previous release stayed available. The following settings fixed the build and are saved in the existing Pages project.
+
+| Setting | Value |
+| --- | --- |
+| Repository | `zer0vox/portfolio-minima` |
+| Production branch | `main`, automatic deployments enabled |
+| Root directory | Repository root |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+
+The GitHub check passed after retrying the commit. A clean install and build from the staged source produced the same 26 files as the working directory. Each production domain served the same HTML and 24 public assets byte for byte. The remaining file, `_headers`, is Cloudflare configuration. The home page references `index-BdpT2M4J.js` and `index-T1fcYdgA.css`.
+
+Both hosts passed all 17 immutable cache checks and 17 conditional requests each. Chromium fetched the 11 snake and project assets once per host and transferred zero bytes for them on the next visit. Reduced motion skipped the scene. Responses came through Kathmandu with no `CF-Cache-Status` or `Age` header, so there is no per-request proof of an edge hit.
+
+On the custom domain, Chromium, Firefox and WebKit each passed 15 live exits with replay and one controlled pacing test. All 28 full-resolution WebKit captures matched the pre-deployment reference across 122,372,096 pixels. The canvas, name, viewport scale and scroll position had zero drift in both tablet sizes and themes.
+
+All 1,374 layout checks and 210 shader poses passed, as did rotation, double taps, swipe cancellation, context recovery, carousel access and missing-file fallback. Chromium closed during the first frame capture. Separate sessions completed the remaining sizes. Across all 188 frames the solid pixels of SUMIP were unchanged and the snake stayed inside the frame.
+
+With persistent profiles, Chromium reported all 17 assets and zero bytes transferred on each of two return visits. Firefox and WebKit reported zero bytes for the six and 15 entries they recorded respectively. The totals exclude assets those browsers omitted from Resource Timing.
+
+| Light-mode viewport | Engine | Draws | Duration | p95 draw gap |
+| --- | --- | ---: | ---: | ---: |
+| 1024 × 1366 | Chromium | 70 | 1150 ms | 17 ms |
+| 1024 × 1366 | Firefox | 70 | 1146 ms | 19 ms |
+| 1024 × 1366 | WebKit | 22 | 1196 ms | 71 ms |
+| 1024 × 1366 replay | WebKit | 22 | 1180 ms | 64 ms |
+| 1366 × 1024 | WebKit | 27 | 1182 ms | 51 ms |
+
+These measurements are from Windows with touch emulation. They confirm the interaction and fixed framing. The longer WebKit intervals remain visible in this environment. Physical iPad Safari is still untested.
+
+To verify future releases, compare the production deployment's source commit with GitHub `main`, then use the live commands below with a matching local build. When only documentation changes, the commit can change without changing any of the website filenames.
+
+## Earlier direct upload 62b4d094
 
 Wrangler confirmed [62b4d094](https://62b4d094.portfolio-minima.pages.dev/) as the production deployment on branch `main`, replacing `d90fe2c1`. Both [sumip1.is-a.dev](https://sumip1.is-a.dev/) and [portfolio-minima.pages.dev](https://portfolio-minima.pages.dev/) switched from the earlier `index-D59bWED2.js` to `index-soy-iv9d.js`.
 

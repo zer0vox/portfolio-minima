@@ -4,11 +4,13 @@ Updated 2026-12-16 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-16 December 2026, Kathmandu. The Cloudflare Pages production branch is `main` in `zer0vox/portfolio-minima`. Both https://sumip1.is-a.dev/ and https://portfolio-minima.pages.dev/ serve the project. GitHub runs the Cloudflare Pages check on pushes. Use the production check and commit SHA to identify the current deployment. Direct upload `62b4d094` is the earlier reference build for visual comparisons.
+16 December 2026, Kathmandu. The complete portfolio is on GitHub in `zer0vox/portfolio-minima`. Cloudflare Pages builds `main` automatically with `npm run build` and publishes `dist`. The first attempt failed because it tried to publish the whole repository, including the offline GLB. The production settings were corrected and Tailwind now scans the app source only. GitHub confirmed success for [1fb5064](https://github.com/zer0vox/portfolio-minima/commit/1fb5064eb27918d4aa5cfa2ba210df7970c8baa3), deployed by Pages as `8fcfa534`. Documentation-only commits can advance the deployment ID without changing the site.
 
-The A + D hero tracks the cursor and slips behind SUMIP on click, tap or keyboard activation. It resets after leaving the viewport. The high-density renderer keeps a fixed camera and uses a single-channel shadow. The Cloudflare build generates exact cache rules for fingerprinted assets. Keep `src/assets/` tracked, and keep the offline model and planning files outside the browser bundle.
+Both https://sumip1.is-a.dev/ and https://portfolio-minima.pages.dev/ served the same HTML and 24 public asset files as the clean build. The app entry is `index-BdpT2M4J.js`. Each domain passed 17 one-year cache rules and 17 conditional 304 checks. Chromium transferred zero bytes for the 11 snake and project assets on repeat. Cloudflare served them through KTM without reporting individual edge cache hits.
 
-GitHub sync is in progress. The staged snapshot passed a clean dependency install and build. All staged media matched the original files. Tailwind scans the app source to prevent documentation changes from altering the deployment. Next confirm the GitHub production deployment, compare the hosted files on both domains and rerun live QA. See `planned/viper-hero/qa.md` for the previous results and remaining iPad hardware check.
+Live QA passed 45 exits, three pacing tests, 1,374 layouts, 28 pixel-identical WebKit screenshots, rotation, context recovery, motion file fallback 210 shader poses and 188 lettering checks. Full results and the verification commands are in [the QA report](planned/viper-hero/qa.md). WebKit on Windows still showed some long gaps. The remaining hardware check is Safari on a large physical iPad in both orientations and themes, including replay.
+
+The A + D hero tracks the cursor and slips behind SUMIP on click, tap or keyboard activation. It resets after leaving the viewport. Keep the camera fixed, preserve `src/assets/`, and keep the model and design studies outside the browser bundle.
 
 ## Where to resume
 
