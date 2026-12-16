@@ -1,36 +1,26 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 type ThemeCtx = { isDark: boolean; toggle: () => void };
-
 const ThemeContext = createContext<ThemeCtx>({ isDark: true, toggle: () => {} });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem("theme");
-      if (saved) return saved === "dark";
-    } catch {
-      /* ignore */
-    }
-    return true; // default to dark
-  });
-
+  // Start from the same markup as the pre-render. The head sets the saved palette before paint.
+  const [isDark, setIsDark] = useState(true);
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", isDark);
-    try {
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-    } catch {
-      /* ignore */
-    }
-  }, [isDark]);
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
 
-  return (
-    <ThemeContext.Provider value={{ isDark, toggle: () => setIsDark((d) => !d) }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  function toggle() {
+    const dark = document.documentElement.classList.toggle("dark");
+    setIsDark(dark);
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch {
+      // The theme still works when storage is disabled.
+    }
+  }
+
+  return <ThemeContext.Provider value={{ isDark, toggle }}>{children}</ThemeContext.Provider>;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => useContext(ThemeContext);

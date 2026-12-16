@@ -2,6 +2,7 @@ node_modules/
 dist/
 .wrangler/
 *.tsbuildinfo
+__pycache__/
 *.local
 .DS_Store
 npm-debug.log*

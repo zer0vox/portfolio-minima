@@ -2,10 +2,11 @@ export const profile = {
   firstName: "SUMIP",
   lastName: "CHAUDHARY",
   initial: "S",
-  tagline: "Building mindful systems.",
-  role: "Full-Stack Web Developer · React · Node.js · REST APIs · Blockchain",
+  headline: "Electronics, Communications and Information Engineer",
+  role: "Junior Software Engineer",
+  company: "MandaapX",
   about:
-    "I build production-grade web applications end to end, from intuitive interfaces to solid back-end APIs. I have a B.E. in Electronics, Communication & Information Engineering, and my recent work includes an e-commerce store with eSewa payments, a cache stampede protection API and a browser-based antenna design studio. My bachelor's final-year projects were an AI-powered e-learning platform and a blockchain-based product authentication system. I care about clean code, performance and user-centric design.",
+    "I build production-grade web applications end to end, from intuitive interfaces to solid back-end APIs. I have a B.E. in Electronics, Communication & Information Engineering, and my recent work includes an e-commerce store with eSewa payments and a browser-based antenna design studio. My bachelor's final-year projects were an AI-powered e-learning platform and a blockchain-based product authentication system. I care about clean code, performance and user-centric design.",
   location: "Kathmandu, Nepal",
   email: "sumip780@gmail.com",
   github: "https://github.com/zer0vox",
@@ -19,6 +20,8 @@ export const profile = {
 
 export type Project = {
   title: string;
+  cover: string;
+  category: string;
   at?: string;
   points: string[];
   stack: string[];
@@ -28,6 +31,8 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "Kurten",
+    cover: "/projects/kurten.webp",
+    category: "E-commerce",
     at: "E-commerce for Limited Clothing Drops",
     points: [
       "Storefront and staff admin for a clothing brand's seasonal drops, built as one Next.js 16 App Router app with Payload CMS 3 on PostgreSQL.",
@@ -38,6 +43,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Payload CMS", "PostgreSQL", "Tailwind CSS", "GSAP", "Gemini API", "Playwright"],
     link: { href: "https://github.com/zer0vox/kurten", label: "View on GitHub" },
   },
+  /* Temporarily hidden from the portfolio.
   {
     title: "Cache Stampede Protection API",
     at: "Flash-Sale Backend",
@@ -49,8 +55,11 @@ export const projects: Project[] = [
     stack: ["Python", "FastAPI", "Redis", "SQLAlchemy (async)", "PostgreSQL", "pytest"],
     link: { href: "https://github.com/zer0vox/rese", label: "View on GitHub" },
   },
+  */
   {
     title: "YLACE",
+    cover: "/projects/ylace.webp",
+    category: "Antenna design",
     at: "RF Lab Antenna Design Studio",
     points: [
       "Browser-based antenna designer that sizes Yagi-Uda, rhombic, vee, log-periodic and parabolic dish antennas for a target frequency.",
@@ -62,6 +71,8 @@ export const projects: Project[] = [
   },
   {
     title: "E-Sikshya",
+    cover: "/projects/e-sikshya.webp",
+    category: "AI-assisted learning",
     at: "Intelligent E-Learning Platform · Bachelor's Final-Year Project",
     points: [
       "Full-stack, AI-powered learning platform with intelligent Q&A and automatic text summarization using Google PaLM.",
@@ -72,6 +83,8 @@ export const projects: Project[] = [
   },
   {
     title: "Blockchain Product Authentication",
+    cover: "/projects/blockchain.webp",
+    category: "Supply chain",
     at: "dApp · Bachelor's Final-Year Project",
     points: [
       "Decentralized application that verifies FMCG product authenticity to combat counterfeiting.",
@@ -82,6 +95,8 @@ export const projects: Project[] = [
   },
   {
     title: "KaskoIsP",
+    cover: "/projects/kaskoisp.webp",
+    category: "ISP comparison",
     at: "ISP Comparison Platform for Nepal",
     points: [
       "Production-ready web app for comparing Internet Service Providers across Nepal.",
@@ -93,6 +108,8 @@ export const projects: Project[] = [
   },
   {
     title: "Coffee Vending Machine",
+    cover: "/projects/coffee.webp",
+    category: "Digital logic",
     at: "FSM Simulation",
     points: [
       "Designed and simulated a finite state machine for vending logic that handles multiple cash denominations, change return and dispensing.",
@@ -105,11 +122,16 @@ export type Experience = {
   title: string;
   at: string;
   when: string;
-  where: string;
-  points: string[];
+  where?: string;
+  points?: string[];
 };
 
 export const experience: Experience[] = [
+  {
+    title: profile.role,
+    at: profile.company,
+    when: "Present",
+  },
   {
     title: "Frontend Design Intern",
     at: "NepBud InfoTech Pvt. Ltd.",
@@ -173,12 +195,19 @@ export const education = [
 ];
 
 export const menuItems = [
-  { label: "HOME", href: "#top" },
-  { label: "ABOUT", href: "#about" },
-  { label: "PROJECTS", href: "#projects" },
-  { label: "EXPERIENCE", href: "#experience" },
-  { label: "SKILLS", href: "#skills" },
-  { label: "WRITING", href: "#writing" },
-  { label: "EDUCATION", href: "#education" },
-  { label: "CONTACT", href: "#contact" },
+  { label: "Projects", href: "#projects" },
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Skills", href: "#skills" },
+  { label: "Writing", href: "#writing" },
+  { label: "Education", href: "#education" },
+  { label: "Contact", href: "#contact" },
+];
+
+export const socials = [
+  { label: "GitHub", href: profile.github },
+  { label: "LinkedIn", href: profile.linkedin },
+  { label: "Instagram", href: "https://www.instagram.com/mipxyz____/" },
+  { label: "Facebook", href: "https://www.facebook.com/sumip2279k" },
+  { label: "ghb studio", href: "https://greenhueblues.me" },
 ];

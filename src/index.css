@@ -1,50 +1,50 @@
-@import "tailwindcss";
-
-/* Class-based dark mode: toggled by `.dark` on <html> */
+@import "tailwindcss" source("./");
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* --- PP Neue Montreal (self-hosted) --- */
 @font-face {
   font-family: "PP Neue Montreal";
-  src: url("/fonts/PPNeueMontreal-Regular.woff2") format("woff2");
+  src: url("./assets/fonts/montreal-Regular-latin.woff2") format("woff2");
   font-weight: 400;
-  font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: "PP Neue Montreal";
-  src: url("/fonts/PPNeueMontreal-Semibold.woff2") format("woff2");
+  src: url("./assets/fonts/montreal-Semibold-latin.woff2") format("woff2");
   font-weight: 600;
-  font-style: normal;
   font-display: swap;
 }
+
 @font-face {
-  font-family: "PP Neue Montreal";
-  src: url("/fonts/PPNeueMontreal-Extrabold.woff2") format("woff2");
+  font-family: "Montreal Display";
+  src: url("./assets/fonts/montreal-display.woff2") format("woff2");
   font-weight: 800;
-  font-style: normal;
   font-display: swap;
 }
 
 :root {
-  --bg: hsl(0 0% 98%);
-  --fg: hsl(0 0% 10%);
-  --muted: hsl(0 0% 45%);
-  --line: hsl(0 0% 88%);
-  --surface: hsl(0 0% 100%);
-  --accent: #c3e41d;
+  color-scheme: light;
+  --bg: #f6f6f2;
+  --fg: #111516;
+  --muted: #535b60;
+  --line: #d6d8d5;
+  --surface: #fff;
+  --lime: #c3e41d;
+  --accent: #4d6500;
+  --inset: clamp(1.25rem, 6vw, 8rem);
+  --ease: cubic-bezier(.2,.8,.2,1);
 }
 
 .dark {
-  --bg: hsl(0 0% 0%);
-  --fg: hsl(0 0% 100%);
-  --muted: hsl(0 0% 55%);
-  --line: hsl(0 0% 14%);
-  --surface: hsl(0 0% 4%);
-  --accent: #c3e41d;
+  color-scheme: dark;
+  --bg: #030303;
+  --fg: #fafafa;
+  --muted: #a6a6a6;
+  --line: #272727;
+  --surface: #0f0f0f;
+  --accent: var(--lime);
 }
 
-/* Expose theme tokens as Tailwind color utilities (bg-bg, text-fg, border-line, ...) */
 @theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
@@ -52,39 +52,268 @@
   --color-line: var(--line);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
-
-  /* PP Neue Montreal as the single typeface across the site.
-     Mono token kept for the technical micro-labels, with tabular fallback. */
-  --font-sans: "PP Neue Montreal", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "PP Neue Montreal", system-ui, sans-serif;
-  --font-mono: "PP Neue Montreal", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: "PP Neue Montreal", "Helvetica Neue", Arial, sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
+html { scroll-behavior: smooth; scrollbar-color: var(--muted) var(--bg); }
 body {
-  margin: 0;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s ease, color 0.3s ease;
+}
+button { cursor: pointer; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+::selection { background: var(--lime); color: #090c0e; }
+section[id], footer[id] { scroll-margin-top: 4.25rem; }
+.shell { width: min(calc(100% - 2 * var(--inset)), 90rem); margin-inline: auto; }
+.eyebrow {
+  font-size: .72rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  gap: 1rem;
+  padding: .8rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+.pill:hover { color: var(--bg); background-color: var(--fg); border-color: var(--fg); }
+
+/* Keep the signature on the page axis even when the right controls are wider. */
+.masthead {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  padding: 1.4rem 1.5rem 0;
+  pointer-events: none;
+  transition: padding .45s var(--ease);
+}
+.masthead-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  max-width: 96rem;
+  margin: auto;
+  pointer-events: auto;
+  border: 1px solid transparent;
+  border-radius: 4rem;
+  transition: max-width .55s var(--ease), background-color .3s, border-color .3s, padding .4s var(--ease);
+}
+.menu { justify-self: start; position: relative; }
+.menu-trigger, .signature, .theme-toggle {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.menu-trigger { color: var(--muted); transition: color .2s; }
+.menu-trigger:hover, .menu-trigger[aria-expanded="true"] { color: var(--fg); }
+.menu-trigger svg { width: 1.9rem; height: 1.9rem; }
+.signature { grid-column: 2; color: var(--accent); }
+.signature svg { height: 2.5rem; width: auto; transition: height .4s var(--ease); }
+.header-actions { grid-column: 3; display: flex; align-items: center; justify-self: end; gap: .75rem; }
+.cv-link {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  padding: .4rem .8rem;
+  border-radius: 2rem;
+  border: 1px solid var(--line);
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+.cv-link:hover { background: var(--lime); border-color: transparent; color: #111; }
+.theme-toggle { --travel: 2rem; --knob: 1.5rem; }
+.theme-toggle span {
+  display: block;
+  padding: .25rem;
+  width: calc(.5rem + var(--travel) + var(--knob));
+  border-radius: 2rem;
+  background: #d9d9d9;
+  transition: width .4s var(--ease), background-color .25s;
+}
+.theme-toggle span::before {
+  content: "";
+  display: block;
+  width: var(--knob);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fg);
+  transition: transform .4s var(--ease), width .4s var(--ease);
+}
+.dark .theme-toggle span { background: #282828; }
+.dark .theme-toggle span::before { transform: translateX(var(--travel)); }
+
+.masthead[data-compact="true"] { padding: .75rem 1rem 0; }
+.masthead[data-compact="true"] .masthead-inner {
+  max-width: 25rem;
+  padding: .25rem 1rem .25rem .65rem;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border-color: var(--line);
+  box-shadow: 0 .5rem 1.5rem #0002;
+  backdrop-filter: blur(18px);
+}
+.masthead[data-compact="true"] .signature svg { height: 1.8rem; }
+.masthead[data-compact="true"] .menu-trigger svg { width: 1.5rem; height: 1.5rem; }
+.masthead[data-compact="true"] .theme-toggle { --travel: 1.5rem; --knob: 1.25rem; }
+#primary-nav {
+  position: absolute;
+  top: calc(100% + .85rem);
+  left: 0;
+  width: min(15rem, 76vw);
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--bg);
+  box-shadow: 0 1rem 2rem #0002;
+}
+#primary-nav a {
+  display: block;
+  padding: .55rem .7rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  text-transform: uppercase;
+}
+#primary-nav a:is(:hover, [aria-current]) { color: var(--accent); }
+@media (max-width: 40rem) {
+  .masthead { padding: 1rem; }
+  .menu-trigger svg { width: 1.6rem; height: 1.6rem; }
+  .signature svg { height: 2.15rem; }
+  .header-actions { gap: .4rem; }
+  .cv-link { padding: .35rem .6rem; font-size: .69rem; }
+  .theme-toggle { --travel: 1.5rem; --knob: 1.25rem; }
+}
+@media (max-width: 22rem) {
+  .masthead[data-compact="true"] .masthead-inner { padding-right: .55rem; }
+  .cv-link { padding-inline: .45rem; }
+  .header-actions { gap: .25rem; }
+  .signature svg { height: 1.85rem; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* The baseline of the artwork is shared with the top edge of SUMIP.
+   The letters always paint in front of the viper, including on resize. */
+.hero {
+  /* Reserve room for stacked controls on narrow screens, then smoothly
+     lower the minimum from 36rem to 20rem as the viewport widens. */
+  --hero-height: max(100svh, clamp(20rem, 72rem - 150vw, 36rem));
+  --name-top: 49%;
 }
-
-/* Scroll-margin so anchored sections clear the fixed header */
-[id] {
-  scroll-margin-top: 96px;
+.hero-stage {
+  position: relative;
+  height: var(--hero-height);
+  overflow: hidden;
+  isolation: isolate;
 }
-
-::selection {
+.viper {
+  /* Use one continuous size curve across portrait and landscape. Avoid
+     a transformed parent so only the hit target sits over the title. */
+  --size: min(106vw, calc(var(--hero-height) * .935), calc(var(--hero-height) * 1.09 - 8rem));
+  position: absolute;
+  top: calc(var(--name-top) - var(--size) * 9 / 16);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  aspect-ratio: 4 / 3;
+  pointer-events: none;
+}
+.viper > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.viper canvas:not([data-ready]), .viper canvas[data-ready] + img { visibility: hidden; }
+:root:not(.dark) .viper > :is(img, canvas:not([data-shadow])) { filter: drop-shadow(0 8px 7px rgb(12 12 14 / 18%)); }
+.viper button {
+  position: absolute;
+  z-index: 1;
+  inset: 20% 6% 25%;
+  border-radius: 18%;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Follow the two coils down to the top of SUMIP. Leave the complete
+   outline visible when a keyboard user focuses the button. */
+.viper button:not(:focus-visible) {
+  clip-path: polygon(0 57%, 6% 37%, 18% 27%, 32% 27%, 35% 9%, 44% 0,
+    60% 0, 96% 11%, 100% 24%, 100% 48%, 95% 58%, 82% 58%, 84% 83%,
+    76% 100%, 10% 100%, 0 87%);
+}
+.viper button:focus-visible { outline-color: var(--accent); }
+.hero h1 {
+  position: absolute;
+  top: var(--name-top);
+  transform: translateY(-.055em);
+  width: 100%;
+  color: var(--accent);
+  font: 800 min(14.35vw, calc(var(--hero-height) * .213), calc(var(--hero-height) * .27 - 2.25rem))/.825 "Montreal Display", Arial, sans-serif;
+  text-align: center;
+  letter-spacing: -.035em;
+}
+.hero h1 > span { display: block; padding-right: .035em; }
+:root:not(.dark) .hero h1 { color: var(--fg); paint-order: stroke fill; -webkit-text-stroke: .016em var(--bg); }
+.hero-foot {
+  position: absolute;
+  inset: auto clamp(1.5rem, 3.25vw, 5rem) max(1.6rem, 4.4svh);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.hero-foot p { max-width: 17em; text-wrap: balance; }
+.view-projects, .scroll-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  transition: color .22s;
+}
+.view-projects { grid-column: 3; justify-self: end; gap: .75rem; position: relative; }
+.view-projects::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 .2rem;
+  height: 1px;
   background: var(--accent);
-  color: #000;
+}
+.scroll-link { grid-area: 1 / 2; min-width: 2.75rem; color: var(--muted); }
+.view-projects:hover, .scroll-link:hover { color: var(--accent); }
+.view-projects svg, .scroll-link svg { transition: transform .35s var(--ease); }
+.view-projects:hover svg { transform: translate(2px, -2px); }
+.scroll-link:hover svg { transform: translateY(4px); }
+@media (max-width: 26rem), (max-aspect-ratio: 4/5), (max-width: 38rem) and (min-height: 34rem) and (max-aspect-ratio: 1/1) {
+  .hero h1 { font-size: min(14.35vw, calc(var(--hero-height) * .13)); }
+  .hero-foot {
+    inset: 72% 0 max(.8rem, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .hero-foot p { font-size: 1rem; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 36rem) {
+  .masthead { padding-top: .625rem; }
+  .signature svg { height: 1.85rem; }
+  .hero-foot { bottom: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

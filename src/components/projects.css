@@ -1,0 +1,108 @@
+.project-grid {
+  display: grid;
+  align-items: start;
+  container-type: inline-size;
+  gap: 12vw clamp(1rem, 2.25vw, 2.75rem);
+}
+
+.project-grid > li {
+  min-width: 0;
+}
+
+.project-grid summary::-webkit-details-marker { display: none; }
+
+@supports not selector(dialog:modal) {
+  #projects .pill { display: none; }
+}
+
+/* The small windows change sides as the grid gains columns. */
+@media (width < 40rem) {
+  .project-grid > li:nth-child(even) {
+    width: 78%;
+    justify-self: end;
+  }
+}
+
+@media (40rem <= width < 64rem) {
+  .project-grid {
+    grid-template-columns: 7fr 5fr;
+    row-gap: 7vw;
+  }
+
+  .project-grid > li:nth-child(even) {
+    margin-top: 12cqw;
+  }
+}
+
+@media (width < 64rem) {
+  .project-grid > li:nth-child(odd) {
+    --window-inset: 74% 0 0 74%;
+  }
+}
+
+@media (width >= 64rem) {
+  .project-grid {
+    grid-template-columns: 35.65fr 25.8fr 35.65fr;
+    row-gap: min(6vw, 5rem);
+  }
+
+  .project-grid > li:nth-child(6n + 1),
+  .project-grid > li:nth-child(6n + 5) {
+    --window-inset: 74% 0 0 74%;
+  }
+
+  .project-grid > li:nth-child(6n + 2) { align-self: end; }
+  .project-grid > li:nth-child(6n + 4) { width: 72.4%; }
+  .project-grid > li:nth-child(6n + 5) { margin-top: 18.8cqw; }
+  .project-grid > li:nth-child(6n) { margin-top: 4.5cqw; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-grid.observed > li:not(.revealed) .project-window {
+    clip-path: inset(var(--window-inset, 74% 74% 0 0));
+  }
+
+  .revealed .project-window {
+    animation: open-window 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .revealed .project-window img {
+    animation: settle-image 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .project-carousel .project-window,
+  .project-carousel .project-window img {
+    animation-duration: 0.75s;
+  }
+}
+
+@keyframes open-window {
+  from { clip-path: inset(var(--window-inset, 74% 74% 0 0)); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes settle-image {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+
+html:has(.project-carousel[open]) {
+  overflow: hidden;
+}
+
+.carousel-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 200ms, background-color 200ms;
+}
+
+.carousel-arrow:hover {
+  color: var(--bg);
+  background-color: var(--accent);
+}

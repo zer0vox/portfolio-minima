@@ -3,20 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sumip Chaudhary — Full-Stack Web Developer</title>
-    <meta name="description" content="Sumip Chaudhary is a full-stack web developer in Kathmandu, Nepal, working with React, Node.js, REST APIs and blockchain." />
-    <meta property="og:title" content="Sumip Chaudhary — Full-Stack Web Developer" />
-    <meta property="og:description" content="React · Node.js · REST APIs · Blockchain. Based in Kathmandu, Nepal." />
+    <title>Sumip Chaudhary — Junior Software Engineer at MandaapX</title>
+    <meta name="description" content="Sumip Chaudhary is a Junior Software Engineer at MandaapX based in Kathmandu, Nepal. Explore his work in web development, electronics and antenna design." />
+    <meta property="og:title" content="Sumip Chaudhary — Junior Software Engineer at MandaapX" />
+    <meta property="og:description" content="Selected projects in web development, electronics and antenna design by Sumip Chaudhary, based in Kathmandu, Nepal." />
     <meta property="og:type" content="website" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      href="/fonts/PPNeueMontreal-Extrabold.woff2"
-      crossorigin
-    />
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/montreal-display.woff2" crossorigin />
+    <link rel="preload" as="image" href="/src/assets/metal-viper.webp" fetchpriority="high" />
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "light") document.documentElement.classList.remove("dark")
+      } catch {}
+    </script>
+    <noscript>
+      <style>
+        .masthead { position: absolute !important }
+        .hero { height: auto !important }
+        .menu, .theme-toggle, .view-projects, #projects .pill, footer canvas { display: none !important }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

@@ -1,58 +1,44 @@
-import HalftoneWordmarkFooter, { type FooterColumn } from "./HalftoneFooter";
-import { useTheme } from "../theme";
-import { profile } from "../data";
-
-const columns: FooterColumn[] = [
-  {
-    title: "Explore",
-    links: [
-      { label: "Projects", href: "#projects" },
-      { label: "Experience", href: "#experience" },
-      { label: "Skills", href: "#skills" },
-    ],
-  },
-  {
-    title: "More",
-    links: [
-      { label: "Writing", href: "#writing" },
-      { label: "Education", href: "#education" },
-      { label: "About", href: "#about" },
-    ],
-  },
-  {
-    title: "Contact",
-    links: [
-      { label: profile.email, href: `mailto:${profile.email}` },
-      { label: profile.githubLabel, href: profile.github },
-      { label: "Download CV", href: profile.cv },
-    ],
-  },
-];
-
-const FONT = '"PP Neue Montreal", "Inter Tight", Arial, system-ui, sans-serif';
-const MONO = '"PP Neue Montreal", ui-monospace, Menlo, Consolas, monospace';
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { menuItems, profile, socials } from "../data";
+import HalftoneFooter from "./HalftoneFooter";
 
 export default function SiteFooter() {
-  const { isDark } = useTheme();
-
-  const palette = isDark
-    ? { background: "#0a0a0a", ink: "#f6f6f3", warm: "#c3e41d" }
-    : { background: "#f4f4f1", ink: "#141414", warm: "#8aab00" };
-
   return (
-    <HalftoneWordmarkFooter
-      wordmark="SUMIP"
-      label="Sumip Chaudhary"
-      meta={`© ${new Date().getFullYear()} · ${profile.location}`}
-      columns={columns}
-      palette={palette}
-      fontFamily={FONT}
-      fontWeight={800}
-      monoFamily={MONO}
-      dotGap={6}
-      crop={0.28}
-      grain={0.5}
-      height="clamp(420px, 54vh, 580px)"
-    />
+    <footer id="contact" aria-labelledby="contact-title">
+      <div className="shell border-t border-line">
+        <div className="contact-inner">
+          <div>
+            <h2 id="contact-title" className="display-title">Get in touch<span className="text-accent">.</span></h2>
+            <a href={`mailto:${profile.email}`} className="text-link mt-6 text-xl sm:text-2xl">
+              {profile.email} <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+          <nav aria-label="Social links" className="grid grid-cols-2 gap-x-8 gap-y-1 sm:gap-x-14">
+            {socials.map(({ label, href }) => (
+              <a key={href} href={href} target="_blank" rel="noreferrer me"
+                className="flex min-h-11 items-center gap-2 transition-colors hover:text-accent">
+                {label} <ArrowUpRight aria-hidden="true" size={15} />
+              </a>
+            ))}
+            <a href={profile.cv} download={profile.cvFileName}
+              className="flex min-h-11 items-center gap-2 transition-colors hover:text-accent">
+              Download CV <ArrowUpRight aria-hidden="true" size={15} />
+            </a>
+          </nav>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-5 border-t border-line py-5 text-sm text-muted">
+          <span suppressHydrationWarning>© {new Date().getFullYear()} Sumip Chaudhary</span>
+          <nav aria-label="Explore" className="hidden gap-6 lg:flex">
+            {menuItems.slice(0, -1).map(({ href, label }) => (
+              <a key={href} href={href} className="py-3 hover:text-fg">{label}</a>
+            ))}
+          </nav>
+          <a href="#top" className="flex min-h-11 items-center gap-2 hover:text-fg">
+            Back to top <ArrowUp size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <HalftoneFooter />
+    </footer>
   );
 }
