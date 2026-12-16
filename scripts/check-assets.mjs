@@ -63,6 +63,7 @@ if (edgeChecks.length) {
   }
 }
 const media = new Set();
+const fallback = new Set();
 let bytes = 0;
 for (const source of await readdir("src/assets", { recursive: true })) {
   if (!/\.(webp|bin|woff2)$/.test(source)) continue;
@@ -71,7 +72,9 @@ for (const source of await readdir("src/assets", { recursive: true })) {
   assert(file, "Missing output for " + source);
   const original = await readFile("src/assets/" + source);
   assert(original.equals(await readFile("dist/assets/" + file)), "Changed bytes for " + source);
-  if (ext !== ".woff2") {
+  if (/^viper-(idle|exit)-/.test(file)) {
+    fallback.add("/assets/" + file);
+  } else if (ext !== ".woff2") {
     media.add("/assets/" + file);
     bytes += original.length;
   }
@@ -111,6 +114,7 @@ try {
     }
     const resources = await page.evaluate(() => performance.getEntriesByType("resource")
       .map(entry => ({ path: new URL(entry.name).pathname, transferred: entry.transferSize })));
+    assert(!resources.some(entry => fallback.has(entry.path)), "3D page downloaded fallback clips");
     for (const path of media) {
       const entries = resources.filter(entry => entry.path === path);
       assert(entries.length, "Never loaded " + path);

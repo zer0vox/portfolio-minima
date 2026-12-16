@@ -4,13 +4,9 @@ Updated 2026-12-16 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-16 December 2026, Kathmandu. The complete portfolio is on GitHub in `zer0vox/portfolio-minima`. Cloudflare Pages builds `main` automatically with `npm run build` and publishes `dist`. The first attempt failed because it tried to publish the whole repository, including the offline GLB. The production settings were corrected and Tailwind now scans the app source only. GitHub confirmed success for [1fb5064](https://github.com/zer0vox/portfolio-minima/commit/1fb5064eb27918d4aa5cfa2ba210df7970c8baa3), deployed by Pages as `8fcfa534`. Documentation-only commits can advance the deployment ID without changing the site.
+16 December 2026, Kathmandu. The viper now moves its head and neck at rest. A 12 px downward scroll, click, tap or keyboard activation starts the same 1.15 s exit behind SUMIP. Scrolling remains native. Returning to the top restores the viper. Reduced motion and Save-Data require explicit activation. The WebGL fallback uses two animated WebPs baked from the original rig.
 
-Both https://sumip1.is-a.dev/ and https://portfolio-minima.pages.dev/ served the same HTML and 24 public asset files as the clean build. The app entry is `index-BdpT2M4J.js`. Each domain passed 17 one-year cache rules and 17 conditional 304 checks. Chromium transferred zero bytes for the 11 snake and project assets on repeat. Cloudflare served them through KTM without reporting individual edge cache hits.
-
-Live QA passed 45 exits, three pacing tests, 1,374 layouts, 28 pixel-identical WebKit screenshots, rotation, context recovery, motion file fallback 210 shader poses and 188 lettering checks. Full results and the verification commands are in [the QA report](planned/viper-hero/qa.md). WebKit on Windows still showed some long gaps. The remaining hardware check is Safari on a large physical iPad in both orientations and themes, including replay.
-
-The A + D hero tracks the cursor and slips behind SUMIP on click, tap or keyboard activation. It resets after leaving the viewport. Keep the camera fixed, preserve `src/assets/`, and keep the model and design studies outside the browser bundle.
+`npm.cmd run build` passed. Local Pages passed 19 cache rules, 11 warm-cache assets with zero transfer, 45 click/tap/keyboard exits, three wheel tests and three controlled pacing checks. The early-swipe and two fallback tests passed. Chrome screenshots confirmed the occlusion and reset. Some WebKit and Firefox tablet runs stalled under concurrent testing. Next, push main and verify Cloudflare Pages on the custom and Pages domains with sequential browser tests. Physical iPad Safari remains unverified.
 
 ## Where to resume
 
@@ -23,7 +19,8 @@ py models/build_viper.py --reference "$HOME/Downloads/xPRPBw5QIq08rhZuCKsdemN65g
 ```
 
 - The GLB contains a posed body, two swept horns, two amber eyes and a camera named `Reference view`. The scale texture uses the PNG on visible surfaces. The depth and hidden scales are reconstructed. Side angles can reveal transitions. There is no skeleton or animation track in this file.
-- The hero opens with the coiled viper. `src/components/Hero.tsx` loads the scene lazily. `viperScene.ts` handles gaze, activation, the 1.15-second exit and cleanup. `viperShaders.ts` deforms the model with a fixed camera. `viper.ts` loads the mesh, rig and atlases under `src/assets/`. The GLB stays outside the site bundle.
+- The hero opens with the coiled viper. `src/components/viperInteraction.ts` handles input, replay and lazy loading. `viperScene.ts` handles idle, gaze and the timed exit. `viperShaders.ts` keeps the camera fixed. `viper.ts` loads the mesh, rig and atlases. The GLB stays outside the bundle.
+- Run `node scripts/check-viper-input.mjs` against Pages locally or with `QA_ORIGIN` set. Rebuild the fallback clips after changing the rig or shader with `node scripts/bake-viper-fallback.mjs` on a machine with hardware WebGL, Playwright Chromium and FFmpeg with libwebp_anim.
 - Keep the navbar, six-project carousel and artwork. Cache Stampede is hidden. The φ control and duplicate About job line are removed. The engineering headline is in the hero. MandaapX remains in Experience and the CV.
 
 ## Slither assets

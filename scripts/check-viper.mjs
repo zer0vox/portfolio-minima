@@ -15,15 +15,18 @@ function observeViper() {
   const gl = WebGL2RenderingContext.prototype;
   const location = gl.getUniformLocation;
   const phase = new WeakSet();
+  const glance = new WeakSet();
   const uniform = gl.uniform1f;
+  const pair = gl.uniform2f;
   const draw = gl.drawElements;
   const bind = gl.bindFramebuffer;
   const viewport = gl.viewport;
-  let progress, camera, offscreen = false;
+  let progress, camera, angle, offscreen = false;
   window.framesDrawn = [];
   gl.getUniformLocation = function (program, name) {
     const result = location.call(this, program, name);
     if (result && name === "progress") phase.add(result);
+    if (result && name === "glance") glance.add(result);
     return result;
   };
   gl.bindFramebuffer = function (target, buffer) {
@@ -40,6 +43,10 @@ function observeViper() {
     if (phase.has(location)) progress = value;
     return uniform.apply(this, arguments);
   };
+  gl.uniform2f = function (location, x, y) {
+    if (glance.has(location)) angle = [x, y];
+    return pair.apply(this, arguments);
+  };
   gl.drawElements = function () {
     draw.apply(this, arguments);
     if (offscreen || !this.canvas.matches(".viper canvas")) return;
@@ -49,6 +56,7 @@ function observeViper() {
     };
     window.framesDrawn.push({
       progress,
+      angle,
       time: performance.now(),
       framing: [
         ...rect(this.canvas.parentElement), ...rect(this.canvas), ...camera,
@@ -103,6 +111,42 @@ async function checkPacing(page) {
   const changes = steps.slice(2, -1).map((step, i) => Math.abs(step - steps[i + 1]));
   assert(Math.max(...changes) < 17, "Uneven callbacks produced a lurch");
   console.log(`PASS ${name} controlled 16/50ms intervals, largest step change ${Math.max(...changes).toFixed(1)}ms`);
+}
+
+async function checkScroll(page) {
+  await page.locator(".viper canvas[data-ready]").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => window.framesDrawn.length > 15);
+  const idle = await page.evaluate(() => window.framesDrawn.slice(-14));
+  const yaw = idle.map(f => f.angle[0]);
+  assert(Math.max(...yaw) - Math.min(...yaw) > .001, "Static head at rest");
+  assert(idle.every(f => f.progress === 0 && Math.abs(f.angle[0]) < .08), "Unexpected idle pose");
+  for (const frame of idle) assert.deepEqual(frame.framing, idle[0].framing, "Idle camera drift");
+  await page.mouse.wheel(0, 5);
+  await page.waitForFunction(() => scrollY > 0);
+  const button = page.locator(".viper button");
+  assert(await button.isVisible(), "Tiny scroll triggered the exit");
+  await page.mouse.wheel(0, 60);
+  await page.waitForFunction(() => window.framesDrawn.at(-1).progress > 0);
+  await page.mouse.wheel(0, 36);
+  await page.waitForFunction(() => window.framesDrawn.at(-1).progress === 1);
+  const frames = await page.evaluate(() => window.framesDrawn.filter(f => f.progress > 0));
+  assert(await button.isHidden());
+  assert(frames.length > 2 && frames.at(-1).framing[18] > 65, "Scroll was blocked");
+  function normalize({ framing }) {
+    const a = framing.slice();
+    for (const i of [1, 5, 13]) a[i] += a[18];
+    a[18] = 0;
+    return a;
+  }
+  for (let i = 1; i < frames.length; i++) {
+    assert(frames[i].progress > frames[i - 1].progress, "Repeated scroll restarted the exit");
+    assert.deepEqual(normalize(frames[i]), normalize(idle[0]), "Scroll changed camera or lettering");
+  }
+  await page.mouse.wheel(0, -310);
+  await page.waitForFunction(() => scrollY === 0 && window.framesDrawn.at(-1).progress === 0);
+  await button.waitFor({ state: "visible" });
+  console.log(`PASS ${name} idle head motion, wheel exit, fixed framing, free scroll and top reset`);
 }
 
 async function checkExit(page, width, height, input) {
@@ -185,7 +229,8 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     page.setDefaultTimeout(15_000);
     await page.addInitScript(observeViper);
-    await page.goto(url);
+    await page.goto(url + "#top");
+    if (!touch) await checkScroll(page);
     const cases = touch
       ? [[320, 568, "tap"], [390, 844, "tap"], [812, 375, "tap"],
         [768, 1024, "tap"], [1024, 1366, "tap"], [1180, 820, "tap"]]
@@ -205,13 +250,20 @@ try {
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.locator(".viper img").waitFor({ state: "visible" });
-    assert(await page.locator(".viper button").isHidden());
+    await page.locator(".viper button").waitFor({ state: "visible" });
     const widths = [];
     for (const height of [575, 576, 577]) {
       await page.setViewportSize({ width: 1024, height });
       widths.push((await page.locator(".viper img").boundingBox()).width);
     }
     assert(Math.max(...widths) - Math.min(...widths) < 3, "Art jumps at 576px");
+    await page.evaluate(() => scrollTo({ top: 64, behavior: "instant" }));
+    await page.waitForFunction(() => scrollY >= 12);
+    assert(await page.locator(".viper button").isVisible(), "Reduced motion auto-played on scroll");
+    assert(await page.locator(".viper img").isVisible());
+    await page.evaluate(() => { window.framesDrawn.length = 0; });
+    await page.locator(".viper button").press("Enter");
+    await page.waitForFunction(() => window.framesDrawn.at(-1)?.progress === 1);
     assert.deepEqual(errors, []);
     await page.close();
   }
