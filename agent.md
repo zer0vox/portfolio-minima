@@ -4,9 +4,11 @@ Updated 2026-12-16 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-16 December 2026, Kathmandu. The viper now moves its head and neck at rest. A 12 px downward scroll, click, tap or keyboard activation starts the same 1.15 s exit behind SUMIP. Scrolling remains native. Returning to the top restores the viper. Reduced motion and Save-Data require explicit activation. The WebGL fallback uses two animated WebPs baked from the original rig.
+16 December 2026, Kathmandu. [79955b6](https://github.com/zer0vox/portfolio-minima/commit/79955b69c9e291391d199a3fc288d4342d21a20c) shipped through [Cloudflare Pages 6217adb8](https://6217adb8.portfolio-minima.pages.dev/) on main. Both public domains served the same HTML and 26 public assets as the build, including `index-CXHm49rS.js`. A documentation-only push can advance the deployment ID with unchanged assets.
 
-`npm.cmd run build` passed. Local Pages passed 19 cache rules, 11 warm-cache assets with zero transfer, 45 click/tap/keyboard exits, three wheel tests and three controlled pacing checks. The early-swipe and two fallback tests passed. Chrome screenshots confirmed the occlusion and reset. Some WebKit and Firefox tablet runs stalled under concurrent testing. Next, push main and verify Cloudflare Pages on the custom and Pages domains with sequential browser tests. Physical iPad Safari remains unverified.
+The coiled viper moves subtly at rest. A 12 px downward scroll, click, tap or keypress starts one fixed-camera slither behind SUMIP. Scrolling stays native. Returning to the top restores the pose. Reduced motion and Save-Data require explicit activation. Animated clips cover WebGL or asset failure.
+
+`npm.cmd run build` passed. Live Chrome drew 36 idle frames in 1.5 s, previously zero. Chromium, Firefox and WebKit passed 45 exits with replay, three wheel tests and three controlled pacing tests. Delayed loads, both fallback paths, touch gestures, rotation, context recovery and the carousel passed. Both hosts passed 19 cache rules each and transferred zero bytes for the 11 standard assets on repeat. See [QA](planned/viper-hero/qa.md). Cloudflare did not report individual edge hits. WebKit still had long frame intervals at large tablet sizes. The remaining hardware check is physical iPad Safari in both orientations and themes.
 
 ## Where to resume
 

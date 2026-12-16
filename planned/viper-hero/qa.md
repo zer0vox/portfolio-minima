@@ -2,7 +2,21 @@
 
 Tested the local build and the production release on 16 December 2026. WebKit on Windows still has occasional long frame intervals. Actual iPad Safari performance remains unverified.
 
-## Production via GitHub
+## Idle motion and scroll activation
+
+The first deployment drew no new frames at rest in 1.5 seconds in Chromium, installed Chrome and WebKit. It only reacted to a pointer move or button activation. Without WebGL it stayed on the poster.
+
+[Commit 79955b6](https://github.com/zer0vox/portfolio-minima/commit/79955b69c9e291391d199a3fc288d4342d21a20c) deployed as [6217adb8](https://6217adb8.portfolio-minima.pages.dev/). Both public domains serve `index-CXHm49rS.js`. The viper now opens in the reference pose. Its head and neck move subtly on a six-second cycle. A downward scroll of 12 CSS pixels or a click, tap, Enter or Space starts one timed exit. Further wheel events leave it running on its own clock. Scrolling back to the top restores the viper, even after a short scroll that never left the hero. A reduced-motion or data-saving preference keeps the still until explicit activation.
+
+The live desktop Chromium test at 1440 × 900 produced 70 frames over 1,149 ms with a 95th percentile frame interval of 18 ms. The WebKit simulation at 1376 × 1032 in light mode produced 17 frames over 1,399 ms with a 147 ms 95th percentile interval. The deterministic 16/50 ms test measures motion interpolation. It does not guarantee that a device can sustain the requested frame rate.
+
+Installed Chrome recorded 36 new idle frames in 1.5 seconds at the [live hero](https://sumip1.is-a.dev/#top). Screenshots confirmed that the head slipped behind SUMIP and the resting pose returned at the top. Chromium, Firefox and WebKit each passed 15 exits with replay, the wheel check and controlled timing. The wheel check compensates for document scroll while checking the camera and title coordinates. The initial return fade blocked clicks at the bottom of the coil by changing the stacking order. Restricting the fade to the painted artwork fixed this in all three engines.
+
+Chromium also passed an early swipe with the motion request held back, rapid reversal, double tap, rotation, graphics context recovery and opening the carousel during the exit. With WebGL disabled or the motion request blocked, screenshots verified the fallback moved, disappeared and replayed. Normal WebGL visits skipped the fallback clips.
+
+Both domains served matching HTML and 26 public assets. Each passed 19 immutable asset rules, HTML revalidation, the SPA fallback, CV and all six project covers. The 11 regular project and viper assets accounted for 1,963,244 source bytes on the cold visit and zero network bytes on repeat. The Kathmandu edge did not report cache hits or age.
+
+## Earlier production release via GitHub
 
 Cloudflare Pages built [commit 1fb5064](https://github.com/zer0vox/portfolio-minima/commit/1fb5064eb27918d4aa5cfa2ba210df7970c8baa3) as [deployment 8fcfa534](https://8fcfa534.portfolio-minima.pages.dev/). The GitHub tree hash matched the local tree. The first automatic build tried to publish the repository root, including the 25.6 MiB source GLB, and failed. The previous release stayed available. The following settings fixed the build and are saved in the existing Pages project.
 
@@ -68,6 +82,10 @@ To check a deployed build, set `$env:QA_ORIGIN` to its HTTPS origin in PowerShel
 $env:QA_ORIGIN = "https://sumip1.is-a.dev"
 npm.cmd run qa:assets
 npm.cmd run qa:viper -- webkit
+
+# With Pages running on port 8788 or QA_ORIGIN set to the deployment
+node scripts/check-viper-input.mjs
+npm.cmd run qa:assets
 npm.cmd run qa:viper -- chromium
 npm.cmd run qa:viper -- firefox
 ```
