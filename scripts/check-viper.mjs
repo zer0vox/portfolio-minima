@@ -109,8 +109,16 @@ async function checkPacing(page) {
   assert(poses.every(([ms, t]) => Math.abs(t - ms) <= 1000 / 60 + .01), "Excess phase drift");
   // Exclude the first interval and the fractional final step.
   const changes = steps.slice(2, -1).map((step, i) => Math.abs(step - steps[i + 1]));
-  assert(Math.max(...changes) < 17, "Uneven callbacks produced a lurch");
+  assert(Math.max(...changes) < 4, "Uneven callbacks produced a lurch");
   console.log(`PASS ${name} controlled 16/50ms intervals, largest step change ${Math.max(...changes).toFixed(1)}ms`);
+}
+
+// Measure document-space geometry even while the page itself is scrolling.
+function inDocument(framing) {
+  const a = framing.slice();
+  for (const i of [1, 5, 13]) a[i] += a[18];
+  a[18] = 0;
+  return a;
 }
 
 async function checkScroll(page) {
@@ -133,15 +141,9 @@ async function checkScroll(page) {
   const frames = await page.evaluate(() => window.framesDrawn.filter(f => f.progress > 0));
   assert(await button.isHidden());
   assert(frames.length > 2 && frames.at(-1).framing[18] > 65, "Scroll was blocked");
-  function normalize({ framing }) {
-    const a = framing.slice();
-    for (const i of [1, 5, 13]) a[i] += a[18];
-    a[18] = 0;
-    return a;
-  }
   for (let i = 1; i < frames.length; i++) {
     assert(frames[i].progress > frames[i - 1].progress, "Repeated scroll restarted the exit");
-    assert.deepEqual(normalize(frames[i]), normalize(idle[0]), "Scroll changed camera or lettering");
+    assert.deepEqual(inDocument(frames[i].framing), inDocument(idle[0].framing), "Scroll changed camera or lettering");
   }
   await page.mouse.wheel(0, -310);
   await page.waitForFunction(() => scrollY === 0 && window.framesDrawn.at(-1).progress === 0);
@@ -156,7 +158,9 @@ async function checkExit(page, width, height, input) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => {
     const { width } = document.querySelector(".viper").getBoundingClientRect();
-    return window.framesDrawn.at(-1)?.framing[2] === width;
+    const latest = window.framesDrawn.at(-1);
+    return document.querySelector(".viper canvas[data-ready]") && latest?.progress === 0 &&
+      latest.framing[2] === width;
   });
   const art = await page.locator(".viper").boundingBox();
   assert(Math.abs(art.width - art.height * 4 / 3) < 0.1);
@@ -169,7 +173,7 @@ async function checkExit(page, width, height, input) {
   assert(Math.abs(cy + ch - (vy + vh) * ch / bh - art.y) < 0.1, "Vertical camera shift");
   assert(Math.abs(vw * cw / bw - art.width) < 0.6, "Artwork width changed");
   assert(Math.abs(vh * ch / bh - art.height) < 0.7, "Artwork height changed");
-  if (input === "tap" && vw > 576) {
+  if ((input === "tap" || input === "scroll") && vw > 576) {
     assert.equal(bw, 2 * cw, "Expected full horizontal pixel density");
     assert.equal(bh, 2 * ch, "Expected full vertical pixel density");
     assert(Number.isInteger(cw) && Number.isInteger(ch), "Fractional canvas size");
@@ -181,7 +185,8 @@ async function checkExit(page, width, height, input) {
   const y = art.y + art.height * 0.70;
   assert(await page.evaluate(([x, y]) =>
     document.elementFromPoint(x, y)?.matches(".viper button"), [x, y]), "Coil blocked");
-  if (input === "tap") await page.touchscreen.tap(x, y);
+  if (input === "scroll") await page.evaluate(() => scrollBy({ top: 96, behavior: "smooth" }));
+  else if (input === "tap") await page.touchscreen.tap(x, y);
   else if (input === "keyboard") await button.press("Enter");
   else {
     await page.mouse.move(x, y);
@@ -194,16 +199,20 @@ async function checkExit(page, width, height, input) {
     return all.slice(all.findLastIndex((f) => f.progress === 0));
   });
   assert(frames.length > 2 && frames[0].progress === 0);
-  assert.deepEqual(frames[0].framing, initial, "Framing changed on activation");
+  const geometry = input === "scroll" ? inDocument : value => value;
+  assert.deepEqual(geometry(frames[0].framing), geometry(initial), "Framing changed on activation");
+  if (input === "scroll") assert(frames.at(-1).framing[18] >= 90, "Tablet scroll was blocked");
+  assert.equal(await page.locator(".viper canvas[data-slithering]").count(), 0);
   assert(await button.isHidden());
   for (let i = 1; i < frames.length; i++) {
-    assert.deepEqual(frames[i].framing, frames[0].framing, "Canvas or name moved");
+    assert.deepEqual(geometry(frames[i].framing), geometry(initial), "Canvas or name moved");
     const step = frames[i].progress - frames[i - 1].progress;
     assert(step > 0 && step <= 0.07, "Exit stalled, restarted or skipped poses");
   }
   if (input === "keyboard") assert(await page.locator(".view-projects").evaluate(
     (el) => el === document.activeElement,
   ));
+  if (input === "scroll") await page.locator('.masthead[data-compact="true"]').waitFor();
   await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: "instant" }));
   await page.waitForSelector(".viper canvas:not([data-ready])", { state: "attached" });
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -237,11 +246,17 @@ try {
       : [[1440, 900, "click"], [774, 632, "keyboard"], [1920, 1080, "click"]];
     for (const args of cases) await checkExit(page, ...args);
     if (touch) {
+      const tablets = [[1024, 1366], [1366, 1024], [1032, 1376], [1376, 1032]];
+      for (const [width, height] of tablets) {
+        if (width !== 1024) await checkExit(page, width, height, "tap");
+        await checkExit(page, width, height, "scroll");
+      }
       await page.locator(".theme-toggle").tap();
       await checkExit(page, 768, 1024, "tap");
       await checkExit(page, 1366, 1024, "tap");
       await checkExit(page, 1376, 1032, "tap");
       await checkExit(page, 1032, 1376, "tap");
+      for (const [width, height] of tablets) await checkExit(page, width, height, "scroll");
       await checkExit(page, 1024, 1366, "tap");
       // Exercise the restored renderer again without an intervening resize.
       await checkExit(page, 1024, 1366, "tap");

@@ -15,10 +15,28 @@ export default function Header() {
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 64);
-    onScroll();
+    const art = document.querySelector(".viper canvas");
+    let pending = 0;
+    const update = () => {
+      pending = 0;
+      const compact = window.scrollY > 64;
+      // Do not animate the full-width header and its backdrop blur over a
+      // Retina exit. Keep navigation usable and compact as soon as it ends.
+      if (compact && art?.hasAttribute("data-slithering")) return;
+      setScrolled(compact);
+    };
+    const onScroll = () => {
+      if (!pending) pending = requestAnimationFrame(update);
+    };
+    const observer = new MutationObserver(onScroll);
+    if (art) observer.observe(art, { attributes: true, attributeFilter: ["data-slithering"] });
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+      cancelAnimationFrame(pending);
+    };
   }, []);
 
   useEffect(() => {

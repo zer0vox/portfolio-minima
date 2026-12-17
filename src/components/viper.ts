@@ -45,9 +45,22 @@ export async function loadViper(signal: AbortSignal): Promise<ViperAssets> {
   return { surface: new Int16Array(geometry), motion: new Uint16Array(poses), scales, dorsal };
 }
 
+const strip = (columns - 1) * 6;
+const bodyIndices = (rings - 1) * strip;
+const totalIndices = (rows - 5) * strip;
+
+// At pose 26 the eyes and horns are fully below the zero-alpha plane.
+// The baked motion then clears at least 360 rings per unit of progress
+// from t=.4. Round down so the boundary strip always stays in the draw.
+export function visibleSkin(progress: number) {
+  if (progress < 26 / 64) return { count: totalIndices, offset: 0 };
+  const first = Math.floor((progress - .4) * 360) * strip;
+  return { count: bodyIndices - first, offset: first * Uint16Array.BYTES_PER_ELEMENT };
+}
+
 // Disjoint index ranges prevent strips connecting the eyes to the horns.
 export function skinIndices() {
-  const indices = new Uint16Array((rows - 5) * (columns - 1) * 6);
+  const indices = new Uint16Array(totalIndices);
   let index = 0;
   for (let row = 0; row < rows - 1; row++) {
     if (row >= rings - 1 && (row - rings + 1) % 25 === 0) continue;

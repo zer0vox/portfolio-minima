@@ -1,5 +1,5 @@
 import { fragment, vertex } from "./viperShaders";
-import { bindViper, skinIndices, type ViperAssets } from "./viper";
+import { bindViper, skinIndices, visibleSkin, type ViperAssets } from "./viper";
 import { createShadow } from "./viperShadow";
 export { loadViper } from "./viper";
 
@@ -78,53 +78,56 @@ export function createRenderer(gl: WebGL2RenderingContext, assets: ViperAssets) 
 
   return {
     resize(cssWidth: number) {
-      // Keep the full 4:3 camera viewport, including its original origin.
-      // A 2x display can present the occupied rectangle pixel for pixel,
-      // without resampling a full transparent layer on every WebKit paint.
       const dense = !software && devicePixelRatio === 2 && cssWidth <= 1120;
       width = dense ? cssWidth * 2 : Math.min(software ? 576 : 1440,
         Math.round(cssWidth * Math.min(2, devicePixelRatio)));
       height = Math.round(width * .75);
-      // Bounds across all 65 poses including the tip of the tail.
-      // Reserve three blur radii and the downward offset for the shadow.
+      // Preserve the original light-space projection for the blur kernel.
       const pad = document.documentElement.classList.contains("dark") ? 0 : 22;
       const inset = (size: number, fraction: number, extra = 0) =>
         dense ? Math.max(0, Math.floor(size * fraction / 2) - pad - extra) * 2 : 0;
       left = inset(width, .066);
       bottom = inset(height, .155, pad ? 8 : 0);
-      // Round the transparent lower margin, never the camera. Even one
-      // half-CSS-pixel dimension forces a costly rescale in WebKit.
       if (dense) bottom += height % 2;
       const right = inset(width, .047);
       const top = inset(height, .154);
-      const w = width - left - right;
-      const h = height - top - bottom;
+      const maskWidth = width - left - right;
+      const maskHeight = height - top - bottom;
+
+      // Exclude only permanently transparent top/right margins. Keeping
+      // the lower-left raster origin fixed preserves MSAA sample positions.
+      const large = dense && cssWidth >= 860;
+      const trimRight = large ? (pad ? 20 : 10) : 0;
+      const trimTop = large ? (pad ? 26 : 6) : 0;
+      const w = maskWidth - trimRight;
+      const h = maskHeight - trimTop;
       canvas.style.width = dense ? w / 2 + "px" : "";
       canvas.style.height = dense ? h / 2 + "px" : "";
       canvas.style.left = dense ? left / 2 + "px" : "";
-      canvas.style.top = dense ? top / 2 + "px" : "";
+      canvas.style.top = dense ? (top + trimTop) / 2 + "px" : "";
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
       if (dense && pad) {
         shadow ??= createShadow(gl, link);
-        if (shadow?.resize(w, h)) canvas.dataset.shadow = "true";
+        if (shadow?.resize(maskWidth, maskHeight)) canvas.dataset.shadow = "true";
         else releaseShadow();
       } else releaseShadow();
     },
     draw(x: number, y: number, amount: number) {
+      const { count, offset } = visibleSkin(amount);
       gl.uniform2f(glance, x, y);
       gl.uniform1f(progress, amount);
       // Finish all offscreen passes first. Switching render targets between
       // the skin and shadow can force a Retina-sized tile store and reload.
       if (shadow) {
         gl.uniform1i(silhouette, 1);
-        shadow.prepare(program, indices.length, left, bottom, width, height);
+        shadow.prepare(program, count, offset, left, bottom, width, height);
         gl.uniform1i(silhouette, 0);
       }
       gl.viewport(-left, -bottom, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
-      shadow?.composite(program);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, offset);
+      shadow?.composite(program, amount);
       // A tile-based GPU can discard depth before resolving the color.
       gl.invalidateFramebuffer(gl.FRAMEBUFFER, transient);
     },
@@ -159,6 +162,7 @@ export function mountViper(
   let departing = false;
   let elapsed = 0;
   let interval = 0;
+  let lastGap = 0;
   let poseTime = 0;
   let idleTime = 0;
   let lastIdleTick = -1;
@@ -183,13 +187,18 @@ export function mountViper(
       if (!dirty && tick === lastIdleTick && x === targetX && y === targetY) return schedule();
       lastIdleTick = tick;
     }
+    const resized = dirty;
     if (dirty) {
       const width = frameBox.clientWidth;
       if (!width) return;
       renderer.resize(width);
+      if (departing && width >= 860 && devicePixelRatio === 2) canvas.dataset.slithering = "true";
       dirty = false;
     }
     if (departing) {
+      // Pose zero is already on screen. Let the browser present the scroll
+      // without resolving and copying an identical multisampled frame.
+      if (!dt && !resized && !poseTime && canvas.dataset.ready) return schedule();
       // A late paint followed by an early one should not throw the head
       // forward then stall it. Smooth the step, never the camera or mesh.
       // Keep phase error within one 60 Hz tick, narrowing the allowance
@@ -197,9 +206,15 @@ export function mountViper(
       if (dt > 0) {
         elapsed = Math.min(exitDuration, elapsed + dt);
         if (exitDuration - elapsed < .1) elapsed = exitDuration;
-        interval = interval ? interval + (dt - interval) / 3 : dt;
+        // Pair a late callback with the early callback next to it before
+        // estimating cadence. This cancels alternating delays on WebKit.
+        if (lastGap) {
+          const pair = (dt + lastGap) * .5;
+          interval = interval ? interval + (pair - interval) / 3 : pair;
+        }
+        lastGap = dt;
         const allowance = Math.min(1000 / 60, (exitDuration - elapsed) / 2);
-        const error = (poseTime + interval - elapsed) * .8;
+        const error = (poseTime + (interval || dt) - elapsed) * .94;
         const target = elapsed + Math.max(-allowance, Math.min(allowance, error));
         const step = Math.max(Math.min(dt, 1), Math.min(80, target - poseTime));
         poseTime = Math.min(exitDuration, poseTime + step);
@@ -222,7 +237,10 @@ export function mountViper(
       if (gl.getError() !== gl.NO_ERROR) return fallback();
       canvas.dataset.ready = "true";
     }
-    if (poseTime === exitDuration) complete();
+    if (poseTime === exitDuration) {
+      delete canvas.dataset.slithering;
+      complete();
+    }
     else schedule();
   }
 
@@ -263,7 +281,8 @@ export function mountViper(
 
   function reset() {
     pause();
-    x = y = glanceX = glanceY = idleTime = elapsed = poseTime = interval = 0;
+    delete canvas.dataset.slithering;
+    x = y = glanceX = glanceY = idleTime = elapsed = poseTime = interval = lastGap = 0;
     lastIdleTick = -1;
     departing = false;
     if (!visible) delete canvas.dataset.ready;
@@ -275,6 +294,8 @@ export function mountViper(
     schedule();
   };
   const resize = new ResizeObserver(invalidate);
+  // A window resize can precede ResizeObserver delivery by a frame.
+  window.addEventListener("resize", invalidate, { signal });
   const theme = new MutationObserver(invalidate);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   hero.addEventListener("pointermove", look, { signal, passive: true });
@@ -285,6 +306,7 @@ export function mountViper(
     event.preventDefault();
     renderer = undefined;
     pause();
+    delete canvas.dataset.slithering;
     delete canvas.dataset.ready;
   }, { signal });
   canvas.addEventListener("webglcontextrestored", () => {
@@ -304,6 +326,7 @@ export function mountViper(
     play() {
       pause();
       departing = true;
+      if (devicePixelRatio === 2 && frameBox.clientWidth >= 860) canvas.dataset.slithering = "true";
       schedule();
     },
     reset,
@@ -313,6 +336,7 @@ export function mountViper(
       theme.disconnect();
       visible = false;
       pause();
+      delete canvas.dataset.slithering;
       delete canvas.dataset.ready;
       renderer?.dispose();
       canvas.style.width = canvas.style.height = canvas.style.left = canvas.style.top = "";

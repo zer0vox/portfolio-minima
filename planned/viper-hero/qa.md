@@ -2,7 +2,17 @@
 
 Tested the local build and the production release on 16 December 2026. WebKit on Windows still has occasional long frame intervals. Actual iPad Safari performance remains unverified.
 
-## Idle motion and scroll activation
+## Large iPad scroll and tap
+
+The large 2× layout keeps the same 4:3 camera, two texture maps, multisampling, 65 poses and 1,150 ms timeline. Its drawing surface stays fixed throughout each exit. Removing transparent pixels only at the top and right keeps the raster origin fixed. The shadow retains its original blur grid. Once the head clears the name, the renderer skips the eyes, horns and body strips below the zero-alpha plane. It limits the shadow blend to the part of the surface that can receive it.
+
+The exit reuses the resting image on the first callback. The motion clock averages adjacent intervals before estimating the cadence. The compact header waits until the exit finishes or leaves the viewport on large 2× layouts. Its controls and native scrolling remain available. Viewport changes invalidate the renderer before its next draw.
+
+In a WebKit comparison with the prior release, 19 poses at five artwork widths in both themes matched across 374,456,560 pixels, with no clipped pixels or nontransparent edges. The comparison included the shadow. A version that changed surface dimensions during the exit caused intermittent stalls and was discarded.
+
+The regression suite covers both scroll and tap at 1024 × 1366, 1366 × 1024, 1032 × 1376 and 1376 × 1032 in light and dark themes. It accounts for document scroll while checking the fixed camera, canvas density, headline geometry and replay. It verifies the header compacts after the scroll. Under alternating 16/50 ms callbacks, the largest change between interior pose steps fell from 15.2 to 2.3 ms. That measurement describes the animation clock, not physical display performance.
+
+## Earlier idle motion and scroll activation
 
 The first deployment drew no new frames at rest in 1.5 seconds in Chromium, installed Chrome and WebKit. It only reacted to a pointer move or button activation. Without WebGL it stayed on the poster.
 

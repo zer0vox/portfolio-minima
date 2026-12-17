@@ -87,7 +87,7 @@ export function createShadow(gl: GL, link: (gl: GL, vs: string, fs: string) => W
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       return complete;
     },
-    prepare(skin: WebGLProgram, count: number, left: number, bottom: number, width: number, height: number) {
+    prepare(skin: WebGLProgram, count: number, offset: number, left: number, bottom: number, width: number, height: number) {
       // Screen-space alpha depends only on y. Overlapping coils write the
       // same value at a given pixel, so the mask needs no depth attachment.
       gl.disable(gl.DEPTH_TEST);
@@ -95,7 +95,7 @@ export function createShadow(gl: GL, link: (gl: GL, vs: string, fs: string) => W
       gl.viewport(-Math.round(left * w / W), -Math.round(bottom * h / H),
         Math.round(width * w / W), Math.round(height * h / H));
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, offset);
 
       gl.useProgram(program);
       gl.uniform1i(source, 4);
@@ -116,13 +116,23 @@ export function createShadow(gl: GL, link: (gl: GL, vs: string, fs: string) => W
       gl.enable(gl.DEPTH_TEST);
       gl.useProgram(skin);
     },
-    composite(skin: WebGLProgram) {
+    composite(skin: WebGLProgram, progress: number) {
       gl.useProgram(program);
       gl.viewport(0, 0, W, H);
+      // Bound the multisampled blend to the shadow, including blur falloff.
+      // Scissoring leaves both render targets and the projection untouched.
+      gl.enable(gl.SCISSOR_TEST);
+      if (W < 1500) gl.scissor(0, 0, W, H);
+      else if (progress >= .91) gl.scissor(Math.floor(W * .35), 0, Math.ceil(W * .36), H);
+      else if (progress >= .8) gl.scissor(Math.floor(W * .15), 0, Math.ceil(W * .71), H);
+      else if (progress >= .65) gl.scissor(0, 0, Math.ceil(W * .93), Math.ceil(H * .94));
+      else if (progress < .23) gl.scissor(0, Math.floor(H * .07), W, Math.ceil(H * .86));
+      else gl.scissor(0, 0, W, H);
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE_MINUS_DST_ALPHA, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
       gl.enable(gl.DEPTH_TEST);
       gl.useProgram(skin);

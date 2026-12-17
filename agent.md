@@ -1,14 +1,12 @@
 # Portfolio handoff
 
-Updated 2026-12-16 in Kathmandu. Keep this file current at meaningful milestones, before a context handoff, and when work stops. Start by reading it and checking the working tree. Preserve unrelated edits.
+Updated 2026-12-17 in Kathmandu. Keep this file current at meaningful milestones, before a context handoff, and when work stops. Start by reading it and checking the working tree. Preserve unrelated edits.
 
 ## Current checkpoint
 
-16 December 2026, Kathmandu. [79955b6](https://github.com/zer0vox/portfolio-minima/commit/79955b69c9e291391d199a3fc288d4342d21a20c) shipped through [Cloudflare Pages 6217adb8](https://6217adb8.portfolio-minima.pages.dev/) on main. Both public domains served the same HTML and 26 public assets as the build, including `index-CXHm49rS.js`. A documentation-only push can advance the deployment ID with unchanged assets.
+17 December 2026, Kathmandu. Ready to publish `index-BDA-3OXj.js` via main. The large 2× hero keeps a fixed surface, removes permanently empty margins, skips hidden mesh strips, bounds the shadow blend and smooths uneven callbacks. The navbar waits to compact until the exit finishes or leaves the viewport. Mid-exit surface resizing was rejected due to stalls.
 
-The coiled viper moves subtly at rest. A 12 px downward scroll, click, tap or keypress starts one fixed-camera slither behind SUMIP. Scrolling stays native. Returning to the top restores the pose. Reduced motion and Save-Data require explicit activation. Animated clips cover WebGL or asset failure.
-
-`npm.cmd run build` passed. Live Chrome drew 36 idle frames in 1.5 s, previously zero. Chromium, Firefox and WebKit passed 45 exits with replay, three wheel tests and three controlled pacing tests. Delayed loads, both fallback paths, touch gestures, rotation, context recovery and the carousel passed. Both hosts passed 19 cache rules each and transferred zero bytes for the 11 standard assets on repeat. See [QA](planned/viper-hero/qa.md). Cloudflare did not report individual edge hits. WebKit still had long frame intervals at large tablet sizes. The remaining hardware check is physical iPad Safari in both orientations and themes.
+The fresh build reproduced the tested HTML and 19 fingerprinted assets byte for byte. Local Chromium, Firefox and WebKit passed 78 exit/replay cases and three controlled timing checks. The WebKit renderer matched all 190 baseline pose comparisons across 374,456,560 pixels. The controlled step change fell from 15.2 to 2.3 ms. Some real-time WebKit gaps remain. Next, check the Cloudflare deployment, live tests and caches. Physical iPad Safari remains unverified.
 
 ## Where to resume
 
