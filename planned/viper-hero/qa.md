@@ -1,6 +1,25 @@
 # Viper hero browser QA
 
-Tested the local build and the production release on 16 December 2026. WebKit on Windows still has occasional long frame intervals. Actual iPad Safari performance remains unverified.
+Tested the local build and production through 17 December 2026. WebKit on Windows still has long frame intervals. Actual iPad Safari performance remains unverified.
+
+## Live checks on 17 December
+
+[Commit 91e5fbb](https://github.com/zer0vox/portfolio-minima/commit/91e5fbb307fde4bb2f7fde951e8ce789b4e510ec) shipped through [Cloudflare Pages 5081c7e7](https://5081c7e7.portfolio-minima.pages.dev/). The [custom domain](https://sumip1.is-a.dev/#top) and [Pages domain](https://portfolio-minima.pages.dev/) served the same HTML and 26 public files as the build. Each passed all 19 immutable caching rules. Chromium transferred zero bytes for the 11 standard snake and project assets on repeat visits. Cloudflare did not expose an edge hit status for the sampled files.
+
+All three engines passed 26 exit and replay cases each, including both themes and orientations on the large tablet layouts. The live WebKit renderer matched the original in 190 pose comparisons. The camera, canvas resolution and lettering stayed fixed throughout each exit. The separate WebKit repeat opened a fresh page per size and ran one tap and one scroll in each theme.
+
+The table shows median elapsed time between the last resting draw and the final draw for the large tablet cases. Each main run includes one extra tap replay. The duration can include an interval of idle time before the input. These are Windows Playwright results.
+
+| Live run | Tap | Scroll |
+| --- | ---: | ---: |
+| Chromium | 1,175 ms | 1,184 ms |
+| Firefox | 1,215 ms | 1,196 ms |
+| WebKit | 1,852 ms | 1,632 ms |
+| WebKit, fresh pages | 1,562 ms | 1,475 ms |
+
+WebKit still missed the smoothness goal. One portrait tap took 4,703 ms. Free physical memory on the host dipped to about 208 MiB during the first WebKit run. The fresh-page repeat still had stalls. A hardware Safari test is needed to assess actual iPads.
+
+The first delayed-download test failed its fixed-time reversal check. The traced rerun passed reversal but missed a fallback replay frame. The updated test reverses at the first positive shader pose and checks that the exit reaches its final pose before resetting. The final run passed the delayed swipe, reactivation, WebGL-disabled and missing-file cases. The fallback screenshot checks are timing-sensitive.
 
 ## Large iPad scroll and tap
 

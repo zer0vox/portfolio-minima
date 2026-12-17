@@ -40,11 +40,37 @@ async function checkEarlyInput() {
   await page.waitForFunction(() => scrollY > 40);
   assert(await button.isHidden(), "Early swipe lost while downloading");
   assert(await page.locator(".viper img").isVisible());
+  // Observe actual poses in the page. A fixed timeout in the Playwright
+  // process can expire after the whole animation on a busy machine.
+  await page.evaluate(() => {
+    const canvas = document.querySelector(".viper canvas");
+    const button = document.querySelector(".viper button");
+    const gl = canvas.getContext("webgl2");
+    const uniform = gl.uniform1f.bind(gl);
+    const location = gl.getUniformLocation.bind(gl);
+    let progress;
+    const state = window.swipeExit = { reversedAt: 0, finished: false, interrupted: false };
+    gl.getUniformLocation = (program, name) => {
+      const result = location(program, name);
+      if (name === "progress") progress = result;
+      return result;
+    };
+    gl.uniform1f = (key, amount) => {
+      uniform(key, amount);
+      if (key !== progress || state.finished) return;
+      if (state.reversedAt && (amount < state.reversedAt || !button.hidden)) state.interrupted = true;
+      if (!state.reversedAt && amount > 0) {
+        state.reversedAt = amount;
+        scrollTo({ top: 0, behavior: "instant" });
+      }
+      if (amount === 1) state.finished = true;
+    };
+  });
   release();
-  await page.locator(".viper canvas[data-ready]").waitFor();
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForTimeout(200);
-  assert(await button.isHidden(), "Quick reversal interrupted the exit");
+  await page.waitForFunction(() => window.swipeExit.finished || window.swipeExit.interrupted);
+  const { reversedAt, finished, interrupted } = await page.evaluate(() => window.swipeExit);
+  assert(reversedAt > 0 && reversedAt <= .07, "Missed the start of the swipe");
+  assert(finished && !interrupted, "Quick reversal interrupted the exit");
   await button.waitFor({ state: "visible" });
   await button.tap();
   await button.waitFor({ state: "hidden" });

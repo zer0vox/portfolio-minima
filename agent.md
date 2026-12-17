@@ -4,9 +4,9 @@ Updated 2026-12-17 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-17 December 2026, Kathmandu. Ready to publish `index-BDA-3OXj.js` via main. The large 2× hero keeps a fixed surface, removes permanently empty margins, skips hidden mesh strips, bounds the shadow blend and smooths uneven callbacks. The navbar waits to compact until the exit finishes or leaves the viewport. Mid-exit surface resizing was rejected due to stalls.
+17 December 2026, Kathmandu. [91e5fbb](https://github.com/zer0vox/portfolio-minima/commit/91e5fbb307fde4bb2f7fde951e8ce789b4e510ec) deployed through [Pages 5081c7e7](https://5081c7e7.portfolio-minima.pages.dev/). Both domains serve `index-BDA-3OXj.js`. Test and documentation commits can advance the deployment ID without changing the bundle. The fixed 2× camera, idle motion, scroll and tap remain. The renderer skips hidden mesh strips, bounds shadow blending and smooths adjacent callback intervals. The large tablet navbar compacts after the exit.
 
-The fresh build reproduced the tested HTML and 19 fingerprinted assets byte for byte. Local Chromium, Firefox and WebKit passed 78 exit/replay cases and three controlled timing checks. The WebKit renderer matched all 190 baseline pose comparisons across 374,456,560 pixels. The controlled step change fell from 15.2 to 2.3 ms. Some real-time WebKit gaps remain. Next, check the Cloudflare deployment, live tests and caches. Physical iPad Safari remains unverified.
+The build, 78 local exits and 78 live exits passed. Live WebKit matched 190 baseline comparisons across 374,456,560 pixels. Both hosts passed 19 cache rules and matched the build. Early swipe and fallback checks passed on rerun. The controlled step change fell from 15.2 to 2.3 ms. WebKit on Windows still stalled in both the main run and a 16-case fresh-page repeat. See [QA results and limitations](planned/viper-hero/qa.md). The next check needs physical iPad Safari in portrait and landscape, both themes and both triggers. No physical iPad was available.
 
 ## Where to resume
 
