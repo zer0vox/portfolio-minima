@@ -8,7 +8,7 @@ export default function SiteFooter() {
       <div className="shell border-t border-line">
         <div className="contact-inner">
           <div>
-            <h2 id="contact-title" className="display-title">Get in touch<span className="text-accent">.</span></h2>
+            <h2 id="contact-title" className="display-title">Contact</h2>
             <a href={`mailto:${profile.email}`} className="text-link mt-6 text-xl sm:text-2xl">
               {profile.email} <ArrowUpRight aria-hidden="true" />
             </a>

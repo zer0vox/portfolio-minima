@@ -9,7 +9,7 @@
   font-weight: 600;
   font-size: clamp(2.15rem, 3.3vw, 3.75rem);
   line-height: 1;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
 }
 .entries { display: grid; gap: 2rem; }
 .entries article + article { padding-top: 2rem; border-top: 1px solid var(--line); }
@@ -41,8 +41,8 @@
   justify-content: space-between;
 }
 .display-title {
-  font-size: clamp(2.6rem, 6.1vw, 6.75rem);
-  letter-spacing: -.055em;
+  font-size: clamp(2.6rem, 6.1vw, 6rem);
+  letter-spacing: -.04em;
   line-height: 1;
   font-weight: 600;
 }

@@ -30,16 +30,12 @@ export default function ProjectGrid({ onOpenProject }: { onOpenProject: (index: 
   return (
     <section id="projects" aria-labelledby="projects-heading" className="py-16 md:py-24 xl:py-32">
       <div className="mb-9 flex flex-wrap items-center justify-between gap-6 md:mb-16">
-        <h2 id="projects-heading" className="display-title">
-          Selected projects<sup className="relative top-0 ml-2 align-top text-base font-normal tracking-normal text-accent sm:ml-3 sm:text-xl">
-            ({String(projects.length).padStart(2, "0")})
-          </sup>
-        </h2>
+        <h2 id="projects-heading" className="display-title">Projects</h2>
         <button
           type="button"
           onClick={() => onOpenProject(0)}
           aria-haspopup="dialog"
-          className="pill"
+          className="text-link min-h-11 text-sm sm:text-base"
         >
           <GalleryHorizontal aria-hidden="true" className="size-4" />
           Open carousel

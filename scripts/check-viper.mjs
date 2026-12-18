@@ -237,6 +237,9 @@ try {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.setDefaultTimeout(15_000);
+    // Exercise the renderer on a returning visit. check-intro.mjs covers
+    // first visits and media playback with a silent test player.
+    await page.addInitScript(() => sessionStorage.setItem("signature-viii", "seen"));
     await page.addInitScript(observeViper);
     await page.goto(url + "#top");
     if (!touch) await checkScroll(page);

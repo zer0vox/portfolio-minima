@@ -1,6 +1,29 @@
 # Viper hero browser QA
 
-Tested the local build and production through 17 December 2026. WebKit on Windows still has long frame intervals. Actual iPad Safari performance remains unverified.
+## Cut VIII on 18 December 2026
+
+The player selects a single video according to viewport shape. For tablet proportions the player can omit rows or columns outside the visible frame. The two new sources come directly from the lossless masters, with no resize, retiming or change of lens. The signature uses the uncropped camera coordinates when it meets the live header.
+
+| Tablet source | Encoded size | Bytes | Previous SSIM | Tablet SSIM |
+| --- | --- | ---: | ---: | ---: |
+| Portrait | 1080 × 1584 | 14,542,084 | 0.98454 | 0.98572 |
+| Landscape | 1616 × 1080 | 15,263,689 | 0.98069 | 0.98103 |
+
+SSIM compares the same centered region of each image through frame 240 against the corresponding lossless RGB master converted to BT.709 YUV420p. The previous files used 1080 × 2400 and 1920 × 1080. The updated full-frame desktop and phone encodes measured 0.98158 and 0.98629 respectively, up from 0.98108 and 0.98583. All four streams share the same AAC payload and run at 30 fps for ten seconds.
+
+Local WebKit tablet playback reported zero waits in both themes and orientations. The final desktop, phone and light tablet WebKit run also completed without waits. Chrome dropped frames on a busy host. The repeat desktop and tablet runs and the isolated phone rerun each reported zero drops and zero layout shift. The local Pages server passed 23 cache rules and the repeat visit requested no film.
+
+Run these checks serially after `npm run build`. Leave `QA_ORIGIN` unset for Vite preview, or set it to the site under test. The cache check requires Pages. The test player uses zero volume and toggles the sound control only while paused.
+
+```powershell
+node scripts/check-intro.mjs webkit --tablets --cold
+node scripts/check-intro.mjs --width=390 --cold
+node scripts/check-intro.mjs
+node scripts/check-intro.mjs webkit
+node scripts/check-assets.mjs
+```
+
+The tablet suite opens a fresh browser at 2× pixel density in each orientation, at 1024 × 1366 in light mode and 1032 × 1376 in dark mode. It checks playback waits, source selection, the signature's center and size, access to the viper and the project viewer. Windows WebKit does not report decoded frame counts in this setup. Its results are emulation, and physical iPad Safari remains unverified.
 
 ## Live checks on 17 December
 

@@ -1,12 +1,12 @@
 # Portfolio handoff
 
-Updated 2026-12-17 in Kathmandu. Keep this file current at meaningful milestones, before a context handoff, and when work stops. Start by reading it and checking the working tree. Preserve unrelated edits.
+Updated 2026-12-18 in Kathmandu. Keep this file current at meaningful milestones, before a context handoff, and when work stops. Start by reading it and checking the working tree. Preserve unrelated edits.
 
 ## Current checkpoint
 
-17 December 2026, Kathmandu. [91e5fbb](https://github.com/zer0vox/portfolio-minima/commit/91e5fbb307fde4bb2f7fde951e8ce789b4e510ec) deployed through [Pages 5081c7e7](https://5081c7e7.portfolio-minima.pages.dev/). Both domains serve `index-BDA-3OXj.js`. Test and documentation commits can advance the deployment ID without changing the bundle. The fixed 2× camera, idle motion, scroll and tap remain. The renderer skips hidden mesh strips, bounds shadow blending and smooths adjacent callback intervals. The large tablet navbar compacts after the exit.
+18 December 2026, Kathmandu. Cut VIII uses one of four fingerprinted films. Centered, native-pixel tablet crops remove only offscreen rows or columns. The signature remains registered to the original masters. The desktop and phone films have smaller peak rates. Keep tests silent. [QA notes](planned/viper-hero/qa.md) include the commands, frame comparisons and limitations.
 
-The build, 78 local exits and 78 live exits passed. Live WebKit matched 190 baseline comparisons across 374,456,560 pixels. Both hosts passed 19 cache rules and matched the build. Early swipe and fallback checks passed on rerun. The controlled step change fell from 15.2 to 2.3 ms. WebKit on Windows still stalled in both the main run and a 16-case fresh-page repeat. See [QA results and limitations](planned/viper-hero/qa.md). The next check needs physical iPad Safari in portrait and landscape, both themes and both triggers. No physical iPad was available.
+Build, diff checks, all four WebKit tablet cold runs, the standard WebKit suite, local Pages cache rules, control and viper input checks passed. Chrome dropped frames under load, then the desktop and tablet reruns and an isolated phone rerun had zero drops. WebKit frame counts are unavailable. No physical devices tested. Ready for Cloudflare Pages via GitHub main, then verify both domains.
 
 ## Where to resume
 

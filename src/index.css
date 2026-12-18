@@ -75,20 +75,56 @@ section[id], footer[id] { scroll-margin-top: 4.25rem; }
   letter-spacing: .17em;
   text-transform: uppercase;
 }
-.pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  gap: 1rem;
-  padding: .8rem 1.3rem;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  font-size: .95rem;
-  font-weight: 600;
-  line-height: 1;
-  transition: color .2s, background-color .2s, border-color .2s;
+/* The movie covers the viewport without changing the layout or scroll position. */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  color: #fff;
+  background: #030303;
 }
-.pill:hover { color: var(--bg); background-color: var(--fg); border-color: var(--fg); }
+#intro video { width: 100%; height: 100%; object-fit: cover; transform: translateZ(0); }
+.intro-controls {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  padding: 3.5rem max(1.5rem, env(safe-area-inset-right)) max(1.2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(transparent, #0009 70%);
+}
+.intro-controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-shadow: 0 1px 4px #000;
+}
+.intro-controls button:is(:hover,:focus-visible), #intro-sound[aria-pressed="true"] { color: var(--lime); }
+.intro-controls svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#intro-skip { order: 1; margin-left: auto; display: flex; gap: .55rem; font-weight: 600; font-size: .95rem; }
+#intro-pause[aria-label="Resume intro"] path:first-child,
+#intro-pause[aria-label="Pause intro"] path:last-child,
+#intro-sound[aria-pressed="true"] path:nth-child(2),
+#intro-sound[aria-pressed="false"] path:last-child { display: none; }
+#intro.signing .intro-controls:not(:focus-within,:hover) { opacity: 0; transition: opacity .3s; }
+[data-intro="landing"] #intro { opacity: 0; pointer-events: none; }
+[data-intro="landing"] .signature svg { visibility: hidden; }
+.intro-ink {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  translate: -50% -50%;
+  max-width: none;
+  height: auto;
+  transform-origin: center;
+}
 
 /* Keep the signature on the page axis even when the right controls are wider. */
 .masthead {

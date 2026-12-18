@@ -81,7 +81,7 @@ for (const source of await readdir("src/assets", { recursive: true })) {
 }
 console.log(`PASS ${origin} ${outputs.length} cache rules, HTML ${etag ? "304" : "200 without ETag"}, SPA fallback, CV and lossless assets`);
 
-const browser = await chromium.launch({ channel: "chromium" });
+const browser = await chromium.launch({ channel: "chromium", args: ["--mute-audio"] });
 try {
   const page = await browser.newPage({ reducedMotion: "no-preference" });
   const errors = [];
@@ -90,8 +90,16 @@ try {
   // Request interception disables the browser's HTTP cache. Use actual
   // navigations and Resource Timing to measure the second visit.
   for (const visit of ["cold", "warm"]) {
+    const requestedMovies = new Set();
+    const recordMovie = req => {
+      if (req.url().endsWith(".mp4")) requestedMovies.add(new URL(req.url()).pathname);
+    };
+    page.on("request", recordMovie);
     await page.goto(origin);
     await page.waitForSelector(".viper canvas[data-ready]");
+    page.off("request", recordMovie);
+    assert.equal(requestedMovies.size, visit === "cold" ? 1 : 0, visit + " visit movie requests");
+    if (visit === "cold") assert.match([...requestedMovies][0], /\/intro-desktop-/);
     await page.evaluate(() => document.fonts.ready);
     const poster = await page.locator(".viper img").evaluate(img => img.currentSrc);
     assert.equal(poster, await page.locator('link[rel=preload][as=image]').evaluate(link => link.href));

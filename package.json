@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "qa:viper": "node scripts/check-viper.mjs",
+    "qa:intro": "node scripts/check-intro.mjs",
     "qa:assets": "node scripts/check-assets.mjs",
     "cv": "node scripts/build-cv.ts",
     "deploy": "npm run build && wrangler pages deploy dist"

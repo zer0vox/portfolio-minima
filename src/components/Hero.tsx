@@ -9,7 +9,19 @@ function MetalViper() {
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (surface.current && trigger.current) return connectViper(surface.current, trigger.current);
+    // The poster is the first pose. Don't compete with the video decoder
+    // for GPU time or bandwidth before the interactive hero is revealed.
+    let disconnect: (() => void) | undefined;
+    const connect = () => {
+      if (surface.current && trigger.current) disconnect = connectViper(surface.current, trigger.current);
+    };
+    if (document.documentElement.hasAttribute("data-intro")) {
+      window.addEventListener("introend", connect, { once: true });
+    } else connect();
+    return () => {
+      window.removeEventListener("introend", connect);
+      disconnect?.();
+    };
   }, []);
 
   return (

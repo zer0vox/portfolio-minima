@@ -6,7 +6,7 @@ export const profile = {
   role: "Junior Software Engineer",
   company: "MandaapX",
   about:
-    "I build production-grade web applications end to end, from intuitive interfaces to solid back-end APIs. I have a B.E. in Electronics, Communication & Information Engineering, and my recent work includes an e-commerce store with eSewa payments and a browser-based antenna design studio. My bachelor's final-year projects were an AI-powered e-learning platform and a blockchain-based product authentication system. I care about clean code, performance and user-centric design.",
+    "I’m an electronics engineer in Kathmandu. During my internship at the Civil Aviation Authority of Nepal, I helped test VHF radios. One of my software projects, YLACE, takes a radio frequency and turns it into an antenna blueprint, a 3D model and a list of parts to cut. I also built Kurten, a clothing store that accepts eSewa payments.",
   location: "Kathmandu, Nepal",
   email: "sumip780@gmail.com",
   github: "https://github.com/zer0vox",
@@ -35,10 +35,10 @@ export const projects: Project[] = [
     category: "E-commerce",
     at: "E-commerce for Limited Clothing Drops",
     points: [
-      "Storefront and staff admin for a clothing brand's seasonal drops, built as one Next.js 16 App Router app with Payload CMS 3 on PostgreSQL.",
-      "Guest checkout through eSewa ePay v2: HMAC-SHA256 signed payment forms, server-side payment verification, 15-minute stock holds and a background job that reconciles unpaid orders.",
-      "Oversell-proof stock per size using atomic conditional updates, checked by a concurrency race script, plus an admin stock page with a full adjustment history.",
-      "Lemons, a Gemini-powered shop assistant that answers only from the store's own data, with per-visitor rate limits and 30-day chat retention.",
+      "Kurten holds a guest’s size for 15 minutes at checkout. The server signs each eSewa payment form with HMAC-SHA256 and verifies payment before confirming the order.",
+      "When two people try to buy the last item in a size, a conditional database update lets only one reserve it. I tested this with simultaneous orders.",
+      "Staff can trace each stock adjustment in the same Next.js app that runs the store. A background job checks unpaid orders.",
+      "Lemons, a Gemini assistant, answers questions using the store’s own data. It limits requests per visitor and deletes chats after 30 days.",
     ],
     stack: ["Next.js", "React", "TypeScript", "Payload CMS", "PostgreSQL", "Tailwind CSS", "GSAP", "Gemini API", "Playwright"],
     link: { href: "https://github.com/zer0vox/kurten", label: "View on GitHub" },
@@ -75,9 +75,9 @@ export const projects: Project[] = [
     category: "AI-assisted learning",
     at: "Intelligent E-Learning Platform · Bachelor's Final-Year Project",
     points: [
-      "Full-stack, AI-powered learning platform with intelligent Q&A and automatic text summarization using Google PaLM.",
-      "Offline-capable retrieval-augmented system using FAISS vector search over CSV-based datasets.",
-      "Accessible React.js front end, backed by RESTful Node.js/Express.js services for sessions, content delivery and AI requests.",
+      "Students can ask questions about their course material and generate summaries with Google PaLM.",
+      "A local FAISS index lets the platform search course data offline.",
+      "The React interface calls an Express API for sessions, lessons and model requests.",
     ],
     stack: ["React.js", "Node.js", "Google PaLM", "Python", "FAISS", "Hugging Face"],
   },
@@ -87,9 +87,8 @@ export const projects: Project[] = [
     category: "Supply chain",
     at: "dApp · Bachelor's Final-Year Project",
     points: [
-      "Decentralized application that verifies FMCG product authenticity to combat counterfeiting.",
-      "Ethereum smart contracts in Solidity for product lifecycle tracking and ownership management.",
-      "React.js front end with Web3.js / MetaMask, plus a Node.js backend that bridges on-chain and off-chain data over REST.",
+      "Users can check a product’s origin and follow changes in ownership through the supply chain.",
+      "Solidity contracts record transfers on Ethereum. The React interface connects to MetaMask, and a Node.js API links those records to product data.",
     ],
     stack: ["React.js", "Node.js", "Solidity", "Web3.js", "Ganache", "MetaMask"],
   },
@@ -99,9 +98,8 @@ export const projects: Project[] = [
     category: "ISP comparison",
     at: "ISP Comparison Platform for Nepal",
     points: [
-      "Production-ready web app for comparing Internet Service Providers across Nepal.",
-      "Fast, responsive React.js front end with a strong focus on UX and accessibility.",
-      "REST API backend that aggregates, normalizes and serves ISP data with efficient queries.",
+      "Compare internet providers in Nepal on a phone or desktop.",
+      "I built a Node.js API that puts records from different providers into a common format so the React interface can compare them side by side.",
     ],
     stack: ["React.js", "Node.js", "REST API"],
     link: { href: "https://github.com/zer0vox/KaskoIsP", label: "View on GitHub" },
@@ -138,9 +136,8 @@ export const experience: Experience[] = [
     when: "Nov 2025 – Jan 2026",
     where: "Jwagal, Lalitpur, Nepal",
     points: [
-      "Built modular, reusable React components and shipped them into production projects with React.js, Vite, JavaScript and HTML/CSS.",
-      "Implemented responsive UI/UX with cross-browser compatibility and a consistent experience across devices.",
-      "Optimized performance using Vite's build tooling; collaborated through Git/GitHub code reviews.",
+      "Built React components for production sites and tested their layouts across browsers and screen sizes.",
+      "Worked on Vite builds and reviewed changes with the team on GitHub.",
     ],
   },
   {
@@ -149,9 +146,8 @@ export const experience: Experience[] = [
     when: "Jan 2025 – Mar 2025",
     where: "Kathmandu, Nepal",
     points: [
-      "Assisted with maintenance and operational oversight of wireless communication systems in live aviation environments.",
-      "Worked with VHF communication systems and aviation communication protocols.",
-      "Supported senior engineers with system checks, equipment testing and technical documentation.",
+      "Helped senior engineers test and maintain VHF radio equipment used in aviation.",
+      "Documented system checks and worked with aviation radio protocols.",
     ],
   },
 ];
@@ -164,7 +160,6 @@ export const skills: { label: string; value: string }[] = [
   { label: "AI / ML", value: "Google PaLM, Gemini API, Hugging Face, FAISS, chatbot development" },
   { label: "Languages", value: "C++, C, MATLAB, VHDL" },
   { label: "Tools", value: "Git, GitHub, VS Code, Postman, pytest, Playwright, Proteus, Xilinx ISE" },
-  { label: "Strengths", value: "Problem solving, team collaboration, UI/UX sense, technical documentation, system simulation, agile workflow" },
 ];
 
 export const writing = [

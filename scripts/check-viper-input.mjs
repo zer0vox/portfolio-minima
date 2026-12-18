@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const url = new URL("/#top", process.env.QA_ORIGIN || "http://127.0.0.1:8788").href;
-const browser = await chromium.launch({ channel: "chromium" });
+const browser = await chromium.launch({ channel: "chromium", args: ["--mute-audio"] });
 const errors = [];
 
 async function open(options = {}) {
   const page = await browser.newPage({ reducedMotion: "no-preference", ...options });
+  // Gesture timing here starts with an interactive hero on a returning visit.
+  await page.addInitScript(() => sessionStorage.setItem("signature-viii", "seen"));
   page.setDefaultTimeout(15_000);
   page.on("pageerror", e => errors.push(e.message));
   return page;

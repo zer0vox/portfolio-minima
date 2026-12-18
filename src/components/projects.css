@@ -12,7 +12,7 @@
 .project-grid summary::-webkit-details-marker { display: none; }
 
 @supports not selector(dialog:modal) {
-  #projects .pill { display: none; }
+  #projects button[aria-haspopup="dialog"] { display: none; }
 }
 
 /* The small windows change sides as the grid gains columns. */

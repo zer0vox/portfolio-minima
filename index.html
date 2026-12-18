@@ -16,17 +16,56 @@
       try {
         if (localStorage.getItem("theme") === "light") document.documentElement.classList.remove("dark")
       } catch {}
+      // Cover the prerendered page only for an eligible first visit. Even if
+      // the app bundle fails, the document is still readable and scrollable.
+      const connection = navigator.connection
+      let seen = false
+      try { seen = sessionStorage.getItem("signature-viii") === "seen" } catch {}
+      if (location.pathname === "/" && (!location.hash || location.hash === "#top")
+          && (!seen || new URLSearchParams(location.search).get("intro") === "1")
+          && !matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)").matches
+          && !connection?.saveData && !["slow-2g", "2g", "3g"].includes(connection?.effectiveType)) {
+        const page = document.documentElement
+        page.dataset.intro = "boot"
+        setTimeout(() => {
+          if (page.dataset.intro === "boot") delete page.dataset.intro
+        }, 3000)
+      }
     </script>
+    <style>
+      html[data-intro="boot"]::after {
+        content: ""; position: fixed; inset: 0; z-index: 300; background: #030303; pointer-events: none;
+      }
+    </style>
     <noscript>
       <style>
         .masthead { position: absolute !important }
         .hero { height: auto !important }
-        .menu, .theme-toggle, .view-projects, #projects .pill, footer canvas { display: none !important }
+        .menu, .theme-toggle, .view-projects, #projects button[aria-haspopup], footer canvas { display: none !important }
       </style>
     </noscript>
   </head>
   <body>
     <div id="root"></div>
+    <div id="intro" role="region" aria-label="The Signature VIII, a ten-second film of the metal viper" hidden>
+      <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+      <div class="intro-controls">
+        <button type="button" id="intro-skip">Skip intro
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button type="button" id="intro-pause" aria-label="Pause intro">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14M16 5v14" stroke-width="3"/><path d="M7 4v16l13-8Z"/>
+          </svg>
+        </button>
+        <button type="button" id="intro-sound" aria-label="Intro sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9v6h4l5 4V5L7 9Z"/><path d="m16 10 5 5m-5 0 5-5"/>
+            <path d="M16 8q3 4 0 8M19 5q6 7 0 14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
