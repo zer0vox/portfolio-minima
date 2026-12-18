@@ -34,11 +34,18 @@
 .text-link:hover { color: var(--accent); }
 .contact-inner {
   padding-block: clamp(4.5rem, 8vw, 9rem);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2.5rem;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 3rem 8%;
+  align-items: start;
+  grid-template-rows: auto 1fr;
+}
+.contact-inner nav { max-width: 21rem; }
+.contact-form-area { grid-area: 1 / 2 / 3; min-height: 22rem; }
+.contact-address a { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 54rem) {
+  .contact-inner { display: flex; flex-direction: column; gap: 2.5rem; }
+  .contact-form-area { width: 100%; }
 }
 .display-title {
   font-size: clamp(2.6rem, 6.1vw, 6rem);

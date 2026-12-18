@@ -1,6 +1,6 @@
-// Pages can ignore Range on static MP4s. Only the four hashed movie paths
-// enter this Worker. The build inserts their exact byte lengths below.
-const sizes = /* MOVIE_SIZES */ {};
+// The Pages entry point delegates movie requests here. The build supplies
+// the exact lengths of the four hashed films.
+const sizes = MOVIE_SIZES;
 
 function byteRange(header, length) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header.trim());

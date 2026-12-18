@@ -2,7 +2,7 @@
 import { readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { createServer } from "vite";
+import { build, createServer } from "vite";
 
 const manifestPath = "dist/.vite/manifest.json";
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
@@ -50,9 +50,21 @@ try {
   const sizes = Object.fromEntries(await Promise.all(movies.map(async file =>
     ["/" + file, (await stat("dist/" + file)).size],
   )));
-  const worker = await readFile("scripts/intro-ranges.js", "utf8");
-  await writeFile("dist/_worker.js", worker.replace("/* MOVIE_SIZES */ {}", JSON.stringify(sizes)));
-  await writeFile("dist/_routes.json", JSON.stringify({ version: 1, include: Object.keys(sizes), exclude: [] }));
+  const { projects } = await vite.ssrLoadModule("/src/data.ts");
+  const worker = await build({
+    configFile: false, publicDir: false, logLevel: "error",
+    define: {
+      MOVIE_SIZES: JSON.stringify(sizes),
+      PROJECT_NAMES: JSON.stringify(projects.map(project => project.title)),
+    },
+    build: {
+      lib: { entry: "backend/worker.js", formats: ["es"] },
+      target: "es2022", write: false, minify: false,
+    },
+  });
+  await writeFile("dist/_worker.js", worker[0].output[0].code);
+  const include = [...Object.keys(sizes), "/api/messages", "/api/notifications"];
+  await writeFile("dist/_routes.json", JSON.stringify({ version: 1, include, exclude: [] }));
   await unlink(manifestPath);
 } finally {
   await vite.close();

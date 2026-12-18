@@ -4,8 +4,10 @@ import { readFile } from "node:fs/promises";
 
 const origin = process.env.QA_ORIGIN || "http://127.0.0.1:8788";
 const routes = JSON.parse(await readFile("dist/_routes.json", "utf8"));
-assert.equal(routes.include.length, 4);
-for (const path of routes.include) {
+const movies = routes.include.filter(path => path.endsWith(".mp4"));
+assert.equal(movies.length, 4);
+assert.deepEqual(routes.include, [...movies, "/api/messages", "/api/notifications"]);
+for (const path of movies) {
   assert.match(path, /^\/assets\/intro-[\w-]+\.mp4$/);
   const bytes = await readFile("dist" + path);
   const size = bytes.length;

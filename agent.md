@@ -4,9 +4,15 @@ Updated 2026-12-18 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-18 December 2026, Kathmandu. Native-pixel tablet films shipped in a82f3ce. Live QA found cold-start skips and whole films returned to two-byte probes. Added a Pages range handler for just the four film URLs, bounded startup buffering, and a playback clock check. See [QA notes](planned/viper-hero/qa.md). Keep tests silent.
+18 December 2026, Kathmandu. Implemented the lazy contact and feedback forms, carousel preselection, D1 inbox, Turnstile, mail leases, retention and the private Apps Script source. Separate Cloudflare preview and production D1 schemas and bindings are configured. Google granted script.projects but the account API is off. The owner has the settings link. Complete creation in the private inbox-app directory, upload backend/google, authorize setupInbox and confirm a fresh mail_status row. See [operations](backend/README.md). Never commit secrets.
 
-Build, all 24 local range cases, WebKit tablet playback in both themes and orientations, and Chrome control tests passed. The additional WebKit light landscape check measured 22 ms peak clock lag. Chrome currently drops frames here even on a bare video page. No physical iPad available. Next deploy via GitHub main, verify both domains, then check live WebKit and Chrome.
+Local build, in-memory API and stub mail tests, real local D1 form saves, four browser sizes, UI detector, film ranges, cache and viper input passed. The first WebKit light landscape clock check missed the 250 ms threshold and passed at 49 ms on repeat. Confirm final regression results before GitHub and Pages deployment. Tests must stay muted.
+
+## Last live release
+
+18 December 2026, Kathmandu. GitHub main 6031499 and both Cloudflare Pages domains serve index-CRxom3WJ.js. Cut VIII uses unchanged camera coordinates, native tablet crops and bounded buffering. Only the four hashed movies use the range handler. Both live domains answered the two-byte probe with HTTP 206. Keep QA silent. See [QA notes](planned/viper-hero/qa.md).
+
+Build and diff checks passed. Live sumip1.is-a.dev passed 24 byte-range cases, 23 cache rules, warm browser reuse (0 bytes for 11 assets), controls, viper input and all four WebKit tablet runs plus a light landscape repeat. No waits or shifts. Peak WebKit clock lag 47–152 ms. Windows WebKit has no frame counts here. Cloudflare did not report edge hits. Chrome had no waits but dropped 14–19 frames per live run, and also dropped frames on a bare movie. A blank Chrome tab measured 56.3 Hz. Next verify on physical iPad Safari and retest Chrome on an independent display. No deployment pending.
 
 ## Where to resume
 

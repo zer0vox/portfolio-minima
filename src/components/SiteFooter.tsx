@@ -1,17 +1,39 @@
 import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { menuItems, profile, socials } from "../data";
 import HalftoneFooter from "./HalftoneFooter";
 
-export default function SiteFooter() {
+const ContactForm = lazy(() => import("./ContactForm").catch(() => ({
+  default: () => <p role="alert">The form couldn’t load. You can still email me directly.</p>,
+})));
+
+export default function SiteFooter({ feedback }: { feedback?: { project: string } }) {
+  const formArea = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return setVisible(true);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setVisible(true);
+    }, { rootMargin: "400px" });
+    observer.observe(formArea.current!);
+    return () => observer.disconnect();
+  }, []);
   return (
     <footer id="contact" aria-labelledby="contact-title">
       <div className="shell border-t border-line">
         <div className="contact-inner">
-          <div>
+          <div className="contact-address">
             <h2 id="contact-title" className="display-title">Contact</h2>
             <a href={`mailto:${profile.email}`} className="text-link mt-6 text-xl sm:text-2xl">
               {profile.email} <ArrowUpRight aria-hidden="true" />
             </a>
+          </div>
+          <div className="contact-form-area" ref={formArea}>
+            {(visible || feedback) && (
+              <Suspense fallback={null}><ContactForm feedback={feedback} /></Suspense>
+            )}
           </div>
           <nav aria-label="Social links" className="grid grid-cols-2 gap-x-8 gap-y-1 sm:gap-x-14">
             {socials.map(({ label, href }) => (

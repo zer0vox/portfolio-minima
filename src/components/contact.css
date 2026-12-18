@@ -1,0 +1,63 @@
+.inbox { scroll-margin-block-start: 6.5rem; }
+@media (min-width: 40rem) and (max-width: 54rem) {
+  .inbox { scroll-margin-block-start: 4.75rem; }
+}
+.inbox-modes {
+  display: flex;
+  gap: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+.inbox-modes button {
+  position: relative;
+  padding-bottom: .85rem;
+  min-height: 2.75rem;
+  font-size: clamp(1.3rem, 1.9vw, 1.875rem);
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+.inbox-modes button[aria-pressed="true"] { color: var(--fg); }
+.inbox-modes button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+}
+.inbox-modes button:enabled:hover { color: var(--accent); }
+.inbox fieldset { min-width: 0; }
+.inbox label { display: block; min-width: 0; margin-block-start: 1.65rem; font-weight: 500; }
+.inbox label span { color: var(--muted); font-weight: 400; }
+.inbox label:focus-within { color: var(--accent); }
+.inbox-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; }
+.inbox :is(input:not([hidden]), textarea, select) {
+  display: block;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 40%, var(--bg));
+  border-radius: 0;
+  font: inherit;
+  font-weight: 400;
+  background: var(--bg);
+  color: var(--fg);
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: .55rem;
+}
+.inbox textarea { resize: vertical; min-height: 6rem; }
+.inbox textarea::placeholder { color: var(--muted); }
+.inbox :is(input, textarea, select):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 1px var(--accent);
+}
+.inbox-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+.inbox-end p { font-size: .875rem; max-width: 34ch; color: var(--muted); }
+.inbox-end button { min-height: 2.75rem; font-size: 1.125rem; }
+.inbox button:disabled { cursor: progress; }
+.inbox-error { margin-top: 1rem; overflow-wrap: anywhere; }
+.inbox-saved { padding-top: 2rem; }
+.inbox-saved p:first-child { font-size: 1.65rem; font-weight: 600; letter-spacing: -.025em; }
+@media (max-width: 32rem) {
+  .inbox-row { grid-template-columns: 1fr; gap: 0; }
+  .inbox label { margin-top: 1.25rem; }
+  .inbox-end p { max-width: none; }
+}

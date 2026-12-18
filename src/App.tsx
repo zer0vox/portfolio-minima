@@ -8,6 +8,7 @@ import ProjectCarousel from "./components/ProjectCarousel";
 
 export default function App() {
   const [projectIndex, setProjectIndex] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<{ project: string }>();
   const openProject = (index: number) => {
     if (typeof HTMLDialogElement === "undefined" || typeof HTMLDialogElement.prototype.showModal !== "function") {
       window.location.hash = "projects";
@@ -27,12 +28,16 @@ export default function App() {
       <Header />
       <Hero onViewProjects={() => openProject(0)} />
       <Content onOpenProject={openProject} />
-      <SiteFooter />
+      <SiteFooter feedback={feedback} />
       {projectIndex !== null && (
         <ProjectCarousel
           index={projectIndex}
           onSelect={setProjectIndex}
           onClose={() => setProjectIndex(null)}
+          onFeedback={project => {
+            setProjectIndex(null);
+            setFeedback({ project });
+          }}
         />
       )}
     </ThemeProvider>

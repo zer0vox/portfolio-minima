@@ -8,9 +8,10 @@ type Props = {
   index: number;
   onSelect: (index: number) => void;
   onClose: () => void;
+  onFeedback: (project: string) => void;
 };
 
-export default function ProjectCarousel({ index, onSelect, onClose }: Props) {
+export default function ProjectCarousel({ index, onSelect, onClose, onFeedback }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const touch = useRef<React.Touch | null>(null);
@@ -89,6 +90,8 @@ export default function ProjectCarousel({ index, onSelect, onClose }: Props) {
                 {project.title}
               </h2>
               <ProjectDetails project={project} />
+              <button type="button" className={`text-link mt-6 ${project.link ? "ml-6" : ""}`}
+                onClick={() => onFeedback(project.title)}>Leave feedback</button>
             </div>
           </article>
         </div>

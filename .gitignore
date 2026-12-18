@@ -1,6 +1,10 @@
 node_modules/
 dist/
 .wrangler/
+.dev.vars*
+.clasp*.json
+.env
+.env.*
 *.tsbuildinfo
 __pycache__/
 *.local
