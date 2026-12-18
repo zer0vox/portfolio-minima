@@ -51,9 +51,18 @@ function observe(light) {
     if (target.tagName === "VIDEO") report.size = [target.videoWidth, target.videoHeight];
   }, true);
   let drops = 0;
+  let startClock;
+  // A native pipeline can stop advancing without dispatching "waiting".
+  // Compare wall time against the media clock without polling the decoder.
+  function trackClock(video) {
+    if (startClock === undefined || report.landing) return;
+    const lag = performance.now() - video.currentTime * 1000 - startClock;
+    report.peakLagMs = Math.max(report.peakLagMs, Math.round(lag));
+  }
   document.addEventListener("timeupdate", e => {
     const v = e.target;
     if (v.tagName !== "VIDEO" || report.landing) return;
+    trackClock(v);
     const count = v.getVideoPlaybackQuality?.().droppedVideoFrames;
     if (count > drops) report.dropsByTime.push([v.currentTime, count - drops]);
     drops = count;
@@ -68,6 +77,8 @@ function observe(light) {
     const { buffered } = e.target;
     report.bufferAtStart = buffered.length ? buffered.end(0) : null;
     report.play = Math.round(performance.now());
+    report.peakLagMs = 0;
+    startClock = performance.now() - e.target.currentTime * 1000;
   }, true);
   document.addEventListener("waiting", e => {
     if (e.target.tagName === "VIDEO" && report.play) report.waits.push(e.target.currentTime);
@@ -76,6 +87,7 @@ function observe(light) {
     if (document.documentElement.dataset.intro !== "landing") return;
     const v = document.querySelector("#intro video");
     const q = v.getVideoPlaybackQuality?.();
+    trackClock(v);
     report.landing = v.currentTime;
     report.frames = q?.totalVideoFrames;
     report.dropped = q?.droppedVideoFrames;
@@ -123,6 +135,7 @@ async function cold(width, height, light, film, dimensions) {
     assert.equal(r.earlyText, "0");
     assert.equal(r.sceneDuringFilm, false);
     assert.deepEqual(r.waits, [], "Playback stalled at " + r.waits.join(", "));
+    assert(r.peakLagMs < 250, "Media clock fell behind wall time by " + r.peakLagMs + " ms");
     assert(r.shift < .01, "Unexpected layout shift");
     await page.waitForFunction(() => !document.querySelector("#intro video").getAttribute("src"));
     assert(await page.evaluate(() => !document.getElementById("root").inert));

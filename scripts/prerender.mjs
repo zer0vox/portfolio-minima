@@ -1,5 +1,5 @@
 // Render the same React tree at build time so the portfolio is readable before JS loads.
-import { readFile, unlink, writeFile } from "node:fs/promises";
+import { readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
@@ -44,6 +44,15 @@ try {
   const markup = clientImages(renderToString(createElement(App)));
   await writeFile("dist/index.html", template.replace(root, () => `<div id="root">${markup}</div>`));
   await writeFile("dist/_headers", rules.join("\n\n") + "\n");
+  // Keep the rest of the portfolio on static Pages delivery. Only the
+  // current release's films need single-range support for native playback.
+  const movies = [...files].filter(file => file.endsWith(".mp4") && file.startsWith("assets/intro-"));
+  const sizes = Object.fromEntries(await Promise.all(movies.map(async file =>
+    ["/" + file, (await stat("dist/" + file)).size],
+  )));
+  const worker = await readFile("scripts/intro-ranges.js", "utf8");
+  await writeFile("dist/_worker.js", worker.replace("/* MOVIE_SIZES */ {}", JSON.stringify(sizes)));
+  await writeFile("dist/_routes.json", JSON.stringify({ version: 1, include: Object.keys(sizes), exclude: [] }));
   await unlink(manifestPath);
 } finally {
   await vite.close();

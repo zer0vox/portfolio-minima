@@ -158,7 +158,7 @@ export function startIntro(root: HTMLElement) {
   }
 
   // A timeupdate-only handoff can trail the score by a quarter second on
-  // older WebKit. Sample its media clock only for the last half-second.
+  // older WebKit. Sample its media clock only for the final second.
   function checkClock() {
     cueFrame = 0;
     if (paused || document.hidden || signal.aborted || page.dataset.intro !== "playing") return;
@@ -171,7 +171,9 @@ export function startIntro(root: HTMLElement) {
     launched = true;
     clearTimeout(primeTimer);
     clearTimeout(watchdog);
-    watchdog = window.setTimeout(finish, 1800);
+    // Native WebKit can still be opening the stream after loadedmetadata.
+    // Allow that once, then use a much shorter deadline for playback stalls.
+    watchdog = window.setTimeout(finish, video.currentTime ? 1800 : 4000);
     video.play().catch(() => {
       if (!paused && !document.hidden) finish();
     });
@@ -207,14 +209,15 @@ export function startIntro(root: HTMLElement) {
   function progress() {
     if (paused || document.hidden || page.dataset.intro !== "playing") return;
     if (video.currentTime >= handoff / 30) return land();
-    if (video.currentTime > 7.4) {
-      layer.classList.add("signing");
+    if (video.currentTime > 7.4) layer.classList.add("signing");
+    if (video.currentTime > 7) {
       if (typeof video.requestVideoFrameCallback === "function") {
         if (frameId === undefined) frameId = video.requestVideoFrameCallback(checkFrame);
       } else if (!cueFrame) {
         cueFrame = requestAnimationFrame(checkClock);
       }
     }
+    if (!launched || !video.currentTime) return;
     clearTimeout(watchdog);
     watchdog = window.setTimeout(finish, 1800);
   }
@@ -233,9 +236,12 @@ export function startIntro(root: HTMLElement) {
   let presented = false;
   let settleFrame = 0;
   signal.addEventListener("abort", () => cancelAnimationFrame(settleFrame), { once: true });
+  function needsBuffer() {
+    return video.buffered.length > 0 && video.buffered.end(0) < 4.5;
+  }
   function ready() {
-    if (!presented || prepared || launched || video.readyState !== video.HAVE_ENOUGH_DATA) return;
-    if (video.buffered.length && video.buffered.end(0) < 4.5) return;
+    if (!presented || prepared || launched || video.readyState < video.HAVE_FUTURE_DATA) return;
+    if (needsBuffer()) return;
     prepared = true;
     let previous = 0;
     let stableSince = 0;
@@ -259,7 +265,16 @@ export function startIntro(root: HTMLElement) {
   } else {
     video.addEventListener("loadeddata", () => { presented = true; ready(); }, { signal });
   }
-  if (!document.hidden) watchdog = window.setTimeout(finish, 3000);
-  primeTimer = window.setTimeout(play, 2050);
+  // A timer must not force a cold stream into the high-bitrate mural while
+  // bytes are still arriving. Native players can defer preload until play()
+  // or expose no ranges, so keep the kick-start for those paths.
+  if (!document.hidden) watchdog = window.setTimeout(finish, 5500);
+  primeTimer = window.setTimeout(function prime() {
+    if (needsBuffer() && video.networkState === video.NETWORK_LOADING) {
+      primeTimer = window.setTimeout(prime, 200);
+    } else {
+      play();
+    }
+  }, 2050);
   video.src = film.src;
 }

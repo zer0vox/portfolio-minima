@@ -4,9 +4,9 @@ Updated 2026-12-18 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-18 December 2026, Kathmandu. Cut VIII uses one of four fingerprinted films. Centered, native-pixel tablet crops remove only offscreen rows or columns. The signature remains registered to the original masters. The desktop and phone films have smaller peak rates. Keep tests silent. [QA notes](planned/viper-hero/qa.md) include the commands, frame comparisons and limitations.
+18 December 2026, Kathmandu. Native-pixel tablet films shipped in a82f3ce. Live QA found cold-start skips and whole films returned to two-byte probes. Added a Pages range handler for just the four film URLs, bounded startup buffering, and a playback clock check. See [QA notes](planned/viper-hero/qa.md). Keep tests silent.
 
-Build, diff checks, all four WebKit tablet cold runs, the standard WebKit suite, local Pages cache rules, control and viper input checks passed. Chrome dropped frames under load, then the desktop and tablet reruns and an isolated phone rerun had zero drops. WebKit frame counts are unavailable. No physical devices tested. Ready for Cloudflare Pages via GitHub main, then verify both domains.
+Build, all 24 local range cases, WebKit tablet playback in both themes and orientations, and Chrome control tests passed. The additional WebKit light landscape check measured 22 ms peak clock lag. Chrome currently drops frames here even on a bare video page. No physical iPad available. Next deploy via GitHub main, verify both domains, then check live WebKit and Chrome.
 
 ## Where to resume
 

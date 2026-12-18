@@ -13,13 +13,16 @@ SSIM compares the same centered region of each image through frame 240 against t
 
 Local WebKit tablet playback reported zero waits in both themes and orientations. The final desktop, phone and light tablet WebKit run also completed without waits. Chrome dropped frames on a busy host. The repeat desktop and tablet runs and the isolated phone rerun each reported zero drops and zero layout shift. The local Pages server passed 23 cache rules and the repeat visit requested no film.
 
-Run these checks serially after `npm run build`. Leave `QA_ORIGIN` unset for Vite preview, or set it to the site under test. The cache check requires Pages. The test player uses zero volume and toggles the sound control only while paused.
+On the first release, production served the entire movie for a two-byte probe, and cold playback occasionally skipped or stalled. The Pages build now routes just the four current movie paths to a range handler. The player lets the browser fill its initial buffer through the mural before starting, with a bounded fallback for native players that only load on play. All four local WebKit tablet runs on this configuration completed without a wait or a layout shift.
+
+Run these checks serially after `npm run build`. Leave `QA_ORIGIN` unset for Vite preview, or set it to the site under test. The cache and range checks require Pages. The test player uses zero volume and toggles the sound control only while paused.
 
 ```powershell
 node scripts/check-intro.mjs webkit --tablets --cold
 node scripts/check-intro.mjs --width=390 --cold
 node scripts/check-intro.mjs
 node scripts/check-intro.mjs webkit
+node scripts/check-intro-ranges.mjs
 node scripts/check-assets.mjs
 ```
 
