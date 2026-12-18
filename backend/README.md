@@ -6,11 +6,22 @@ The Contact section loads the form near the viewport. Turnstile runs on submissi
 
 - Use `backend/001-inbox.sql` on separate preview and production D1 databases. The schema can be applied repeatedly. Bind each as `INBOX` in its own Pages environment.
 - Set `INBOX_STAGE` to `preview` or `production`. Production requires one of the two live hostnames in `inbox.js`. The Turnstile widget must allow both. Set `TURNSTILE_SITE_KEY` and store `TURNSTILE_SECRET`, `VISITOR_SECRET` and `NOTIFY_SECRET` as distinct Pages secrets. Use random 32-byte values for the latter two. Never share preview credentials with production.
-- The private standalone Apps Script uses `google/Inbox.gs` and `google/appsscript.json`. Set its `NOTIFY_SECRET` Script Property to match the production credential. Run `setupInbox` once as the owner to authorize sending, outbound HTTPS and the five-minute trigger. Do not publish it as a web app.
-- Google sends plain text only to the portfolio owner. A single contact uses the visitor address as Reply-To. A digest lists each reply address. After 20 alerts in a rolling day, subsequent submissions stay queued until capacity returns.
+- The private standalone Apps Script uses `google/Inbox.gs` and `google/appsscript.json`. Set its `NOTIFY_SECRET` Script Property to match the production credential. Run `setupInbox` as **dev.sumip.dev@gmail.com** to authorize sending, outbound HTTPS and the five-minute trigger. The account that creates the trigger sends the alerts. The fixed recipient in `makeAlert_` is the same address. Do not publish the script as a web app.
+- Setup polls immediately and then every five minutes. Google sends plain text only to the portfolio owner. The sender display name is **Sumip Dev**. Gmail may label self-sent messages as “me” in the inbox list. Contact and feedback go into separate emails when quota permits. A single contact uses the visitor address as Reply-To. A digest lists each reply address. After 20 alerts in a rolling day, subsequent submissions stay queued until capacity returns.
 - A successful browser response confirms storage. A Google send acknowledgement confirms handoff to the mail service. Delivery and Gmail inbox placement are separate. If a poll fails, leases expire and later runs can retry. Avoid logging response bodies or forwarding addresses to analytics.
 
 ## Operations
+
+### If Google blocks project creation
+
+Check the [Apps Script dashboard](https://script.google.com/home/usersettings) for the Gmail account that owns the portfolio. Its API switch is separate from Google Cloud Console. If the switch is unavailable, a standalone project can also be created in the [Apps Script editor](https://script.google.com/home) without granting third-party API access.
+
+1. In a private, standalone project paste `google/Inbox.gs` into Code.gs. Under Project Settings enable the manifest view, then copy `google/appsscript.json` into the manifest.
+2. Add the matching production `NOTIFY_SECRET` under Script Properties. Keep this value out of logs, messages and source files. The timer sends to the fixed owner only.
+3. Run `setupInbox` and authorize the outbound requests, mail sending and scheduled trigger. The execution log reports the number of acknowledged messages. Running setup again preserves the existing timer.
+4. Confirm the inbox has a new contact and feedback alert using the short reference in each subject. No second form submission is needed to deliver a pending message.
+
+### Verify delivery
 
 In the production D1 console, check timer health and backlog without displaying personal information.
 

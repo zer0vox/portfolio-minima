@@ -112,7 +112,8 @@ sandbox.inboxRequest_ = payload => {
   return { acknowledged: messages.length };
 };
 assert.throws(() => sandbox.pollInbox(), /Lost acknowledgement/);
-assert.equal(sent[0].to, "sumip780@gmail.com");
+assert.equal(sent[0].to, "dev.sumip.dev@gmail.com");
+assert.equal(sent[0].name, "Sumip Dev");
 assert.equal(sent[0].replyTo, letter.email);
 ackFail = false;
 sandbox.pollInbox();
@@ -129,8 +130,90 @@ sandbox.pollInbox();
 assert.equal(sent.length, 2);
 assert(!sent[1].replyTo);
 assert.equal(sent[1].to, sent[0].to);
+const contact = { ...letter, id: crypto.randomUUID(), kind: "contact", project: "" };
+const feedback = { ...letter, id: crypto.randomUUID(), email: "", name: "" };
+messages = [feedback, contact];
+const send = sandbox.MailApp.sendEmail;
+sandbox.MailApp.sendEmail = mail => {
+  if (mail.subject.includes("Feedback")) throw new Error("Second send failed");
+  send(mail);
+};
+assert.throws(() => sandbox.pollInbox(), /Second send failed/);
+assert.equal(sent[2].replyTo, contact.email);
+assert.match(sent[2].subject, /Contact/);
+sandbox.MailApp.sendEmail = send;
+sandbox.pollInbox();
+assert.equal(sent.length, 4);
+assert.match(sent[3].subject, /Feedback · YLACE/);
+assert(!sent[3].replyTo);
+assert(!sent[3].body.includes(contact.email));
+assert.equal(JSON.parse(props.SENT).length, 4);
+quota = 1;
+messages = [feedback, contact].map(item => ({ ...item, id: crypto.randomUUID() }));
+sandbox.pollInbox();
+assert.equal(sent.length, 5);
+assert.match(sent[4].subject, /2 new messages/);
+assert(!sent[4].replyTo);
 props.SENT = JSON.stringify(Array(20).fill(Date.now()));
 messages = [{ ...letter, id: crypto.randomUUID() }];
 sandbox.pollInbox();
-assert.equal(sent.length, 2);
-console.log("PASS stub mail only, fixed recipient, reply address, digest, retry, duplicate suppression and quotas");
+assert.equal(sent.length, 5);
+console.log("PASS stub mail only, separate alerts, reply address, digest, partial failure, duplicate suppression and quotas");
+
+// Exercise setup and the first poll through the actual request wrapper,
+// including a repeat run without duplicate triggers or messages.
+const triggers = [];
+const logs = [];
+let delivered = false;
+const setup = vm.createContext({
+  console: { log: value => logs.push(value) },
+  PropertiesService: { getScriptProperties: () => ({
+    getProperty: key => props[key], setProperties: values => Object.assign(props, values),
+    setProperty: (key, value) => { props[key] = value; },
+  }) },
+  ScriptApp: {
+    getProjectTriggers: () => triggers,
+    newTrigger(name) {
+      assert.equal(name, "pollInbox");
+      return {
+        timeBased() { return this; },
+        everyMinutes(n) { assert.equal(n, 5); return this; },
+        create() { triggers.push({ getHandlerFunction: () => name }); },
+      };
+    },
+  },
+  MailApp: sandbox.MailApp,
+  LockService: sandbox.LockService,
+  UrlFetchApp: { fetch(url, options) {
+    assert.equal(url, origin + "/api/notifications");
+    assert.equal(options.headers.Authorization, "Bearer fixture");
+    assert.equal(options.followRedirects, false);
+    const data = JSON.parse(options.payload);
+    let reply;
+    if (data.action === "poll") {
+      assert(data.available);
+      reply = { lease: "test-lease", messages: delivered ? [] : [contact, feedback] };
+    } else {
+      assert.deepEqual(data, { action: "ack", lease: "test-lease" });
+      delivered = true;
+      reply = { acknowledged: 2 };
+    }
+    return { getResponseCode: () => 200, getContentText: () => JSON.stringify(reply) };
+  } },
+});
+delete props.SENT;
+delete props.RECENT_IDS;
+quota = 10;
+vm.runInContext(await readFile("backend/google/Inbox.gs", "utf8"), setup);
+assert.throws(() => setup.setupInbox(), /Missing NOTIFY_SECRET/);
+assert.equal(triggers.length, 0);
+setup.initialKey_ = () => "fixture";
+setup.setupInbox();
+delete setup.initialKey_;
+setup.setupInbox();
+assert.equal(triggers.length, 1);
+assert.equal(sent.length, 7);
+assert(sent.every(mail => mail.name === "Sumip Dev" && mail.to === "dev.sumip.dev@gmail.com"));
+assert.match(logs[0], /acknowledged 2 messages/);
+assert.match(logs[1], /acknowledged 0 messages/);
+console.log("PASS setup, immediate first poll, two separate sends, acknowledgement, single five-minute trigger");

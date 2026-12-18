@@ -8,7 +8,7 @@ export const profile = {
   about:
     "I’m an electronics engineer in Kathmandu. During my internship at the Civil Aviation Authority of Nepal, I helped test VHF radios. One of my software projects, YLACE, takes a radio frequency and turns it into an antenna blueprint, a 3D model and a list of parts to cut. I also built Kurten, a clothing store that accepts eSewa payments.",
   location: "Kathmandu, Nepal",
-  email: "sumip780@gmail.com",
+  email: "dev.sumip.dev@gmail.com",
   github: "https://github.com/zer0vox",
   githubLabel: "github.com/zer0vox",
   linkedin: "https://www.linkedin.com/in/sumip-chaudhary/",

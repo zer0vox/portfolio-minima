@@ -9,7 +9,10 @@ function setupInbox() {
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "pollInbox")) {
     ScriptApp.newTrigger("pollInbox").timeBased().everyMinutes(5).create();
   }
-  console.log("Portfolio inbox timer installed.");
+  const accepted = pollInbox();
+  console.log(accepted === null
+    ? "Timer ready. Another poll is running."
+    : "Timer ready. Portfolio acknowledged " + accepted + " messages.");
 }
 
 function inboxRequest_(body) {
@@ -28,9 +31,9 @@ function makeAlert_(items) {
   const title = item => (item.kind === "contact" ? "Contact" : "Feedback") +
     (item.project ? " · " + item.project : "") + " · " + item.id.slice(0, 8);
   const email = {
-    to: "sumip780@gmail.com",
+    to: "dev.sumip.dev@gmail.com",
     subject: "[Portfolio] " + (one ? title(one) : items.length + " new messages"),
-    name: "Portfolio inbox",
+    name: "Sumip Dev",
     body: items.map(item => [
       title(item), new Date(item.created * 1000).toISOString(),
       item.name || "No name provided", item.email || "No reply address",
@@ -43,27 +46,37 @@ function makeAlert_(items) {
 
 function pollInbox() {
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) return;
+  if (!lock.tryLock(1000)) return null;
   try {
     const props = PropertiesService.getScriptProperties();
     // Keep a rolling limit even across the Google account's quota reset.
     const now = Date.now();
     const sent = JSON.parse(props.getProperty("SENT") || "[]").filter(t => now - t < 86400000);
-    const available = sent.length < 20 && MailApp.getRemainingDailyQuota() > 0;
+    const remaining = Math.min(20 - sent.length, MailApp.getRemainingDailyQuota());
+    const available = remaining > 0;
     const batch = inboxRequest_({ action: "poll", available });
-    if (!available || !batch.messages.length) return;
+    if (!available || !batch.messages.length) return 0;
     // An interrupted acknowledgement should not send the same alert twice.
     const seen = JSON.parse(props.getProperty("RECENT_IDS") || "[]");
     const fresh = batch.messages.filter(item => !seen.includes(item.id));
-    if (fresh.length) {
-      MailApp.sendEmail(makeAlert_(fresh));
+    // Keep contact replies separate from anonymous feedback when both
+    // arrive during one interval. With one slot left, send a single digest.
+    const groups = remaining >= 2
+      ? [fresh.filter(item => item.kind === "contact"), fresh.filter(item => item.kind !== "contact")]
+      : [fresh];
+    for (const group of groups) {
+      if (!group.length) continue;
+      MailApp.sendEmail(makeAlert_(group));
+      sent.push(Date.now());
+      seen.push(...group.map(item => item.id));
       props.setProperties({
-        SENT: JSON.stringify([...sent, now]),
-        RECENT_IDS: JSON.stringify([...seen, ...fresh.map(item => item.id)].slice(-200)),
+        SENT: JSON.stringify(sent),
+        RECENT_IDS: JSON.stringify(seen.slice(-200)),
       });
     }
     const ack = inboxRequest_({ action: "ack", lease: batch.lease });
     if (ack.acknowledged !== batch.messages.length) throw new Error("Inbox lease expired.");
+    return ack.acknowledged;
   } finally {
     lock.releaseLock();
   }

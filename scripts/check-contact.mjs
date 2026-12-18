@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 
 const origin = new URL(process.env.QA_ORIGIN || "http://127.0.0.1:8790").origin;
 const local = new URL(origin).hostname === "127.0.0.1";
+const address = "dev.sumip.dev@gmail.com";
 const config = await fetch(origin + "/api/messages");
 assert.equal(config.status, 200);
 assert.equal(config.headers.get("cache-control"), "no-store");
@@ -34,6 +35,9 @@ for (const [engine, width, height, theme] of [
     const form = page.locator(".inbox");
     const modes = form.locator(".inbox-modes button");
     await form.locator("select").waitFor();
+    const contact = page.locator('.contact-address a[href^="mailto:"]');
+    assert.equal(await contact.getAttribute("href"), "mailto:" + address);
+    assert.equal((await contact.innerText()).trim(), address);
     assert.equal(await form.locator("select").inputValue(), "YLACE");
     assert.equal(await form.locator("option").count(), 7);
     assert(await form.locator("select").evaluate(el => el.getBoundingClientRect().top > 58));
@@ -59,6 +63,7 @@ for (const [engine, width, height, theme] of [
       await page.route("**/api/messages", route => route.fulfill({ status: 503 }), { times: 1 });
       await submit.click();
       await form.locator('[role="alert"]').waitFor();
+      assert.equal(await form.locator('[role="alert"] a').getAttribute("href"), "mailto:" + address);
       assert((await message.inputValue()).startsWith("QA "));
       const received = page.waitForResponse(res => res.url().endsWith("/api/messages") && res.request().method() === "POST",
         { timeout: 30000 });
