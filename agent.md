@@ -4,9 +4,9 @@ Updated 2026-12-19 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-19 December 2026, Kathmandu. Preserved main 676e029 as local tag one-of-a-kind. The codex/no-snake branch has the signature film, original two-line name, Lenis scroll and GSAP landscape and dial. See [film notes](film/README.md). Verified both ZIPs under previews.local. Local Pages previews started on 5173 (signature) and 5174 (original), with isolated test databases. Append /?intro=1#top to replay. No push or deployment. Production and Gmail are unchanged.
+19 December 2026, Kathmandu. The owner chose the simple Signature edition for main and Cloudflare Pages. Preserve it at codex/no-snake and the original metal-viper release 676e029 at codex/one-of-a-kind on GitHub. The original is also tagged locally as one-of-a-kind. Signature source aa592dd includes the centered film, two-line hero, Lenis scroll and GSAP background. See [film notes](film/README.md). Both build archives were verified under previews.local.
 
-Muted checks passed for the build, diff, Impeccable, 1,200 frames with centered ink, all four video routes, 20 cache rules, seven layouts each in Chromium and WebKit, controls, carousel, inbox and two local test saves. After adjusting the handoff, final isolated Chrome desktop and phone runs dropped zero frames. Four WebKit tablet runs had no waits or shifts and 17–85 ms peak lag. WebKit cannot count frames here. Physical iPad verification remains optional. No live tests sent.
+Muted local QA passed for the build, diff, Impeccable, 1,200 centered signature frames, four video routes, 20 cache rules, seven Chromium and WebKit layouts, carousel, controls, inbox and two local saves. Desktop and phone Chrome dropped zero frames. Four WebKit tablet runs showed no waits or shifts. Physical iPad verification remains optional. Keep live form checks read-only unless delivery testing is requested.
 
 ## Earlier intro release
 
