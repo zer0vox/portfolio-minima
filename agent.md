@@ -4,9 +4,9 @@ Updated 2026-12-19 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-19 December 2026, Kathmandu. Signature edition, current build index-dp_kR0fG.js. Active downloads wait for the complete MP4 and steady paints before autoplay. Native preload limits, the 5.5 s startup deadline, skip and reduced motion still apply. Deferred project thumbnails and aligned the signature reveal with playback. All four original movies are unchanged. See [live QA](film/README.md#live-delivery) for CDN analytics.
+19 December 2026, Kathmandu. Signature build index-CacUYtfA.js. The intro waits for buffering and steady paints, keeps the native preload path, defers thumbnails, and aligns the reveal with the score. All four movies are unchanged. Slow connections still get the 5.5 s homepage fallback. See [live QA](film/README.md#live-delivery).
 
-Build, controls including the final half-second preload race, cold mobile Chromium Shell, Chromium and WebKit layout tests and inbox mocks passed. Preview caught partial-buffer stalls and a slow connection taking the intended fallback. Windows standby interrupted previous QA. Installed Chrome also dropped 13 frames on a bare MP4 at 56.6 Hz. Next verify Git deployment and rerun live muted QA. Preserve the original codex/one-of-a-kind release and unrelated local drafts.
+Earlier live QA passed 20 cache policies, 24 ranges, 7 responsive layouts per engine and 4 form layouts. Slow responses showed premature starts and fallback. Fixed missing metadata handling and allowed the low-bitrate tail to stream after 4 s when 7 s are buffered. Build, updated delayed preload test, muted controls and cold desktop Chromium Shell (zero drops) passed. Standby interrupted previous testing and installed Chrome also dropped 13 frames on a bare file at 56.6 Hz. Next verify Git deployment and rerun silent live tests. Preserve the original codex/one-of-a-kind release and unrelated local drafts.
 
 ## Earlier intro release
 

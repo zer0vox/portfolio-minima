@@ -272,11 +272,15 @@ export function startIntro(root: HTMLElement) {
     const decoded = presented && video.readyState >= video.HAVE_FUTURE_DATA;
     // Some native players won't preload or report ranges until play().
     // The fallback may relax the buffer goal, never the frame check.
-    const nativeStart = elapsed >= 2050 && (!buffered || !loading);
-    // Even the last audio packets can trigger costly work at the end of a
-    // download. Give an active preload the entire clip before settling.
+    // A slow response with no metadata yet also has an empty range list.
+    // Don't mistake that for a native player that hides its buffer.
+    const nativeStart = elapsed >= 2050 && (!loading ||
+      (!ranges.length && video.readyState >= video.HAVE_CURRENT_DATA));
+    // Prefer completing the download. If the browser is trickling in the
+    // tail, seven seconds already covers >95% of every current encode.
+    const tailOnly = elapsed >= 4000 && buffered >= 7 && video.readyState === video.HAVE_ENOUGH_DATA;
     const complete = buffered >= video.duration - 1 / 30;
-    if (!nativeStart && !(decoded && complete)) {
+    if (!nativeStart && !(decoded && (complete || tailOnly))) {
       previous = 0;
       clearTimeout(primeTimer);
       primeTimer = window.setTimeout(ready, 150);

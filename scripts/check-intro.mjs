@@ -157,25 +157,29 @@ async function cold(width, height, light, film, dimensions) {
   }
 }
 
-// Exercise startup separately from real playback. A native player signals
-// canplay before the last network burst, just before the old fallback timer.
+// Exercise startup separately from real playback. First the response has
+// no metadata, then canplay arrives while the final bytes are in flight.
 async function checkPreload(browser) {
   const { page } = await open(browser, 1440, 900);
   try {
     await page.addInitScript(() => {
-      let fullAt = 0;
+      let metadata = false, fullAt = 0;
       const proto = HTMLVideoElement.prototype;
       Object.defineProperties(proto, {
         src: { set() {
+          setTimeout(() => {
+            metadata = true;
+            this.dispatchEvent(new Event("canplay"));
+          }, 2700);
           setTimeout(() => {
             fullAt = performance.now();
             this.dispatchEvent(new Event("progress"));
           }, 3250);
         } },
-        buffered: { get: () => ({ length: 1, end: () => fullAt ? 10 : 9.5 }) },
+        buffered: { get: () => ({ length: metadata ? 1 : 0, end: () => fullAt ? 10 : 9.5 }) },
         duration: { get: () => 10 },
         networkState: { get: () => HTMLMediaElement.NETWORK_LOADING },
-        readyState: { get: () => HTMLMediaElement.HAVE_ENOUGH_DATA },
+        readyState: { get: () => metadata ? HTMLMediaElement.HAVE_ENOUGH_DATA : HTMLMediaElement.HAVE_NOTHING },
         requestVideoFrameCallback: { value: callback => requestAnimationFrame(callback) },
         play: { value() {
           window.startDelay = fullAt ? performance.now() - fullAt : -1;
