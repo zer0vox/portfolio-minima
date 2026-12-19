@@ -4,9 +4,9 @@ Updated 2026-12-19 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-19 December 2026, Kathmandu. Signature build index-CacUYtfA.js. The intro waits for buffering and steady paints, keeps the native preload path, defers thumbnails, and aligns the reveal with the score. All four movies are unchanged. Slow connections still get the 5.5 s homepage fallback. See [live QA](film/README.md#live-delivery).
+19 December 2026, Kathmandu. Signature release 0929d6f deployed via Cloudflare Pages 65349161. Both live hosts and the codex/no-snake preview serve index-CacUYtfA.js. main and codex/no-snake share the same release. Original codex/one-of-a-kind remains at 676e029. The player waits for buffering and steady paints, defers offscreen covers and synchronizes the signature landing. All four MP4s are byte-identical. Slow connections retain the 5.5 s homepage fallback.
 
-Earlier live QA passed 20 cache policies, 24 ranges, 7 responsive layouts per engine and 4 form layouts. Slow responses showed premature starts and fallback. Fixed missing metadata handling and allowed the low-bitrate tail to stream after 4 s when 7 s are buffered. Build, updated delayed preload test, muted controls and cold desktop Chromium Shell (zero drops) passed. Standby interrupted previous testing and installed Chrome also dropped 13 frames on a bare file at 56.6 Hz. Next verify Git deployment and rerun silent live tests. Preserve the original codex/one-of-a-kind release and unrelated local drafts.
+Final muted live QA passed. Six Chrome cold plays (desktop and phone twice, light tablets both orientations) had zero dropped frames and no waits. Four WebKit tablet runs had no waits or layout shifts, with 5–32 ms peak lag. Windows WebKit supplies no frame counts. Physical iPad Safari remains unverified. Earlier host standby affected Chrome pacing even on a bare video. Controls, delayed metadata regression, 7 layouts per engine, 4 form layouts without submissions, 24 ranges, 20 revalidations and zero warm bytes for 7 images passed. Cloudflare analytics confirmed hits for all 20 assets and zero visitor 5xx on checked routes. Build, inbox mocks and diff checks passed. See [QA instructions](film/README.md#live-delivery). Keep QA silent. No known release blockers. Unrelated viper film drafts stay local.
 
 ## Earlier intro release
 
