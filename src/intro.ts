@@ -273,11 +273,10 @@ export function startIntro(root: HTMLElement) {
     // Some native players won't preload or report ranges until play().
     // The fallback may relax the buffer goal, never the frame check.
     const nativeStart = elapsed >= 2050 && (!buffered || !loading);
-    // The first 4.5 s contain only two thirds of the movie bytes. Wait
-    // through the last visible frame even if the network predicts smooth
-    // playback. The remaining score can load behind the signature.
-    const visibleFilm = buffered >= handoff / 30;
-    if (!nativeStart && !(decoded && visibleFilm)) {
+    // Even the last audio packets can trigger costly work at the end of a
+    // download. Give an active preload the entire clip before settling.
+    const complete = buffered >= video.duration - 1 / 30;
+    if (!nativeStart && !(decoded && complete)) {
       previous = 0;
       clearTimeout(primeTimer);
       primeTimer = window.setTimeout(ready, 150);

@@ -172,7 +172,7 @@ async function checkPreload(browser) {
             this.dispatchEvent(new Event("progress"));
           }, 3250);
         } },
-        buffered: { get: () => ({ length: 1, end: () => fullAt ? 10 : 5 }) },
+        buffered: { get: () => ({ length: 1, end: () => fullAt ? 10 : 9.5 }) },
         duration: { get: () => 10 },
         networkState: { get: () => HTMLMediaElement.NETWORK_LOADING },
         readyState: { get: () => HTMLMediaElement.HAVE_ENOUGH_DATA },

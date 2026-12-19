@@ -4,9 +4,9 @@ Updated 2026-12-19 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-19 December 2026, Kathmandu. Signature first-play and cache QA update. Initial Cloudflare preview cd3d089 revealed phone stalls with a partial 4.86 s buffer. Now wait through the 8 s signature cue on active downloads, keep the native deferred-preload path, stabilize frame timing and defer offscreen cover images. Four MP4s unchanged. See [live QA](film/README.md#live-delivery) for npm run qa:cdn.
+19 December 2026, Kathmandu. Signature edition, current build index-dp_kR0fG.js. Active downloads wait for the complete MP4 and steady paints before autoplay. Native preload limits, the 5.5 s startup deadline, skip and reduced motion still apply. Deferred project thumbnails and aligned the signature reveal with playback. All four original movies are unchanged. See [live QA](film/README.md#live-delivery) for CDN analytics.
 
-Build, muted controls including a delayed preload regression, inbox mocks, 7 layouts in Chromium and WebKit and diff checks passed. Chromium Shell at 60 Hz passed local desktop, phone and both tablet orientations with zero drops or waits. After Windows standby installed Chrome also dropped 13 frames on a bare video at 56.6 Hz. Next confirm the new preview and production deployment, then rerun live tests silently. Keep the original codex/one-of-a-kind at 676e029 and unrelated local drafts intact.
+Build, controls including the final half-second preload race, cold mobile Chromium Shell, Chromium and WebKit layout tests and inbox mocks passed. Preview caught partial-buffer stalls and a slow connection taking the intended fallback. Windows standby interrupted previous QA. Installed Chrome also dropped 13 frames on a bare MP4 at 56.6 Hz. Next verify Git deployment and rerun live muted QA. Preserve the original codex/one-of-a-kind release and unrelated local drafts.
 
 ## Earlier intro release
 
