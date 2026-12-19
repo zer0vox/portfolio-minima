@@ -46,23 +46,42 @@ for (const file of outputs) {
   assert.equal(response.status, 200, file);
   const directives = response.headers.get("cache-control")?.split(/,\s*/).sort();
   assert.deepEqual(directives, ["immutable", "max-age=31536000", "public"], file);
-  assert(Buffer.from(await response.arrayBuffer()).equals(await readFile("dist/assets/" + file)), file);
-  if (response.headers.has("cf-ray") && /^(night|kurten)-/.test(file)) {
-    // A second GET from Node goes back to Cloudflare without a browser cache.
-    const repeat = await fetch(response.url);
-    assert.equal(repeat.status, 200);
-    assert(Buffer.from(await repeat.arrayBuffer()).equals(await readFile("dist/assets/" + file)), file);
-    const status = r => r.headers.get("cf-cache-status") ?? "unreported";
-    const age = repeat.headers.get("age");
-    const location = repeat.headers.get("cf-ray")?.split("-").at(-1);
-    edgeChecks.push({ file, location, first: status(response), repeat: status(repeat), age });
+  assert(!response.headers.has("set-cookie"), "Cookie on public asset " + file);
+  const original = await readFile("dist/assets/" + file);
+  assert(Buffer.from(await response.arrayBuffer()).equals(original), file);
+  if (response.headers.has("cf-ray")) {
+    // Exercise each Pages cache key again outside the browser. Use a small
+    // playback probe for movies to avoid downloading four full films twice.
+    const movie = file.endsWith(".mp4");
+    const repeat = await fetch(response.url, movie ? { headers: { Range: "bytes=0-1" } } : {});
+    assert.equal(repeat.status, movie ? 206 : 200, file);
+    const expectedBytes = movie ? original.subarray(0, 2) : original;
+    assert(Buffer.from(await repeat.arrayBuffer()).equals(expectedBytes), file);
+    edgeChecks.push({
+      file, location: repeat.headers.get("cf-ray")?.split("-").at(-1),
+      first: response.headers.get("cf-cache-status"),
+      repeat: repeat.headers.get("cf-cache-status"), age: repeat.headers.get("age"),
+    });
   }
+
+  // A 304 validates the client's copy independently of the CDN's hit status.
+  const tag = response.headers.get("etag");
+  assert(tag, "Missing ETag on " + file);
+  const fresh = await fetch(response.url, { headers: { "If-None-Match": tag } });
+  assert.equal(fresh.status, 304, "Failed revalidation for " + file);
+  assert.equal((await fresh.arrayBuffer()).byteLength, 0, file);
 }
+console.log(`PASS ${outputs.length} asset ETags revalidated with 304 and empty bodies`);
 if (edgeChecks.length) {
-  console.table(edgeChecks);
-  if (edgeChecks.some(r => r.repeat !== "HIT" && r.age == null)) {
-    console.warn("Cloudflare did not confirm an edge hit for every sample");
+  const hidden = edgeChecks.filter(r => r.repeat == null && r.age == null);
+  if (hidden.length) {
+    const locations = [...new Set(hidden.map(r => r.location))].join(", ");
+    console.log(`INFO ${locations} omitted CF-Cache-Status and Age on ${hidden.length}/${edgeChecks.length} repeat GETs.`,
+      "Run npm run qa:cdn with the same QA_ORIGIN to check Pages cache lookups in account analytics.");
   }
+  if (hidden.length !== edgeChecks.length || edgeChecks.some(r => r.first)) console.table(edgeChecks);
+  const unexpected = edgeChecks.filter(r => r.repeat && !["HIT", "REVALIDATED"].includes(r.repeat));
+  if (unexpected.length) console.warn("Review Cloudflare cache status on repeat GETs", unexpected);
 }
 const media = new Set();
 let bytes = 0;

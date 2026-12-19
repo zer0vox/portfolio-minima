@@ -11,6 +11,7 @@
     "qa:intro": "node scripts/check-intro.mjs",
     "qa:motion": "node scripts/check-motion.mjs",
     "qa:assets": "node scripts/check-assets.mjs",
+    "qa:cdn": "node scripts/check-cdn.mjs",
     "cv": "node scripts/build-cv.ts",
     "deploy": "npm run build && wrangler pages deploy dist"
   },

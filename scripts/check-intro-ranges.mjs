@@ -29,6 +29,7 @@ for (const path of movies) {
   }
   const past = await fetch(url, { headers: { Range: "bytes=" + size + "-" } });
   assert.equal(past.status, 416);
+  assert.equal(past.headers.get("cache-control"), "no-store");
   assert.equal(past.headers.get("content-range"), "bytes */" + size);
   console.log("PASS", url.hostname, path, "probe, full stream, middle, open end, suffix, past end");
 }

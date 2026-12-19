@@ -12,7 +12,9 @@ const settings = await config.json();
 assert.deepEqual(Object.keys(settings), ["siteKey"]);
 if (local) assert.equal(settings.siteKey, "1x00000000000000000000AA");
 else assert(!settings.siteKey.startsWith("1x0000"));
-assert.equal((await fetch(origin + "/api/notifications")).status, 401);
+const notifications = await fetch(origin + "/api/notifications");
+assert.equal(notifications.status, 401);
+assert.equal(notifications.headers.get("cache-control"), "no-store");
 for (const [engine, width, height, theme] of [
   [chromium, 1280, 820, "dark"], [webkit, 390, 844, "light"],
   [webkit, 1024, 1366, "light"], [chromium, 320, 660, "dark"],

@@ -46,6 +46,10 @@ async function open(browser, width, height, options = {}) {
 function observe(light) {
   if (light) localStorage.setItem("theme", "light");
   const report = window.report = { waits: [], shift: 0, dropsByTime: [] };
+  document.addEventListener("DOMContentLoaded", () => {
+    report.bootMs = Math.round(performance.now());
+    report.connection = navigator.connection?.effectiveType;
+  }, { once: true });
   // WebKit can report the presentation size once playback has begun.
   document.addEventListener("loadedmetadata", ({ target }) => {
     if (target.tagName === "VIDEO") report.size = [target.videoWidth, target.videoHeight];
@@ -152,6 +156,43 @@ async function cold(width, height, light, film, dimensions) {
   }
 }
 
+// Exercise startup separately from real playback. A native player signals
+// canplay before the last network burst, just before the old fallback timer.
+async function checkPreload(browser) {
+  const { page } = await open(browser, 1440, 900);
+  try {
+    await page.addInitScript(() => {
+      let fullAt = 0;
+      const proto = HTMLVideoElement.prototype;
+      Object.defineProperties(proto, {
+        src: { set() {
+          setTimeout(() => {
+            fullAt = performance.now();
+            this.dispatchEvent(new Event("progress"));
+          }, 2200);
+        } },
+        buffered: { get: () => ({ length: 1, end: () => fullAt ? 10 : 5 }) },
+        duration: { get: () => 10 },
+        networkState: { get: () => HTMLMediaElement.NETWORK_LOADING },
+        readyState: { get: () => HTMLMediaElement.HAVE_ENOUGH_DATA },
+        requestVideoFrameCallback: { value: callback => requestAnimationFrame(callback) },
+        play: { value() {
+          window.startDelay = fullAt ? performance.now() - fullAt : -1;
+          return Promise.reject(new Error("Test finished before playback"));
+        } },
+      });
+    });
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.startDelay !== undefined);
+    const delay = await page.evaluate(() => window.startDelay);
+    assert(delay >= 200, "Autoplay bypassed preload or the quiet interval");
+    await page.locator("#intro").waitFor({ state: "hidden" });
+    console.log("PASS partial preload crosses the fallback deadline without starting early");
+  } finally {
+    await page.close();
+  }
+}
+
 async function controls() {
   const browser = await launch();
   try {
@@ -185,6 +226,7 @@ async function controls() {
     await page.waitForLoadState("networkidle");
     await page.close();
     console.log("PASS touch pause, audio, resume, skip and repeat visit");
+    if (!webKit) await checkPreload(browser);
 
     for (const mode of ["anchor", "reduced", "save", "slow", "blocked", "autoplay", "escape", "scroll", "rotate", "change"]) {
       const { page, films } = await open(browser, 1280, 800, mode === "reduced" ? { reducedMotion: "reduce" } : {});

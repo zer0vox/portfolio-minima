@@ -37,12 +37,14 @@ function revealHome(video: HTMLVideoElement, mark: SVGSVGElement, film: ReturnTy
   const accent = getComputedStyle(mark).color;
   const animations: Animation[] = [];
   // Use one clock even if WebKit promotes these layers on different frames.
-  const start = document.timeline.currentTime;
+  // The timeline still refers to the last paint if a long frame delayed
+  // the cue. Start from the current clock and never lead the score.
+  const start = performance.now() + Math.max(0, handoff * frame - video.currentTime * 1000);
   function animate(node: Element, frames: Keyframe[], from: number, to: number, easing = "linear") {
     const animation = node.animate(frames, {
       duration: (to - from) * frame, delay: (from - handoff) * frame, fill: "backwards", easing,
     });
-    if (start !== null) animation.startTime = start;
+    animation.startTime = start;
     animations.push(animation);
   }
 
@@ -100,11 +102,11 @@ export function startIntro(root: HTMLElement) {
   const { signal } = events;
   let paused = false;
   let launched = false;
-  let prepared = false;
   let frameId: number | undefined;
   let cueFrame = 0;
   let watchdog = 0;
   let primeTimer = 0;
+  let landingTimer = 0;
   let animations: Animation[] = [];
 
   function unlock() {
@@ -120,6 +122,7 @@ export function startIntro(root: HTMLElement) {
     if (signal.aborted) return;
     events.abort();
     clearTimeout(primeTimer);
+    clearTimeout(landingTimer);
     clearTimeout(watchdog);
     if (frameId !== undefined) video.cancelVideoFrameCallback(frameId);
     cancelAnimationFrame(cueFrame);
@@ -132,6 +135,7 @@ export function startIntro(root: HTMLElement) {
 
   function completeLanding() {
     if (page.dataset.intro !== "landing") return;
+    clearTimeout(landingTimer);
     // WebKit can defer animation.finished while compositing the first
     // high-DPI frame. Settle every layer together before enabling input.
     for (const animation of animations) animation.finish();
@@ -151,7 +155,12 @@ export function startIntro(root: HTMLElement) {
     // The final cue lasts 30 frames. Keep the tail of the score playing
     // without leaving an inert page if the compositor is slow to report.
     watchdog = window.setTimeout(completeLanding, 1050);
-    Promise.all(animations.map(animation => animation.finished)).then(completeLanding, finish);
+    Promise.all(animations.map(animation => animation.finished)).then(() => {
+      if (page.dataset.intro !== "landing") return;
+      const remaining = (9 - video.currentTime) * 1000;
+      if (remaining > 0) landingTimer = window.setTimeout(completeLanding, remaining);
+      else completeLanding();
+    }, finish);
   }
 
   function checkFrame(_: number, { mediaTime }: VideoFrameCallbackMetadata) {
@@ -187,7 +196,8 @@ export function startIntro(root: HTMLElement) {
     if (page.dataset.intro !== "playing") return finish();
     clearTimeout(watchdog);
     if (paused || document.hidden) video.pause();
-    else play();
+    else if (launched) play();
+    else prepare();
   }
 
   document.getElementById("intro-skip")!.addEventListener("click", finish, { signal });
@@ -199,7 +209,7 @@ export function startIntro(root: HTMLElement) {
   sound.addEventListener("click", () => {
     video.muted = !video.muted;
     sound.setAttribute("aria-pressed", String(!video.muted));
-    if (!paused && video.paused) play();
+    if (!paused && video.paused && (launched || !video.muted)) play();
   }, { signal });
   window.addEventListener("keydown", event => { if (event.key === "Escape") finish(); }, { signal });
   window.addEventListener("scroll", () => { if (scrollY > 2) finish(); }, { signal, passive: true });
@@ -235,32 +245,65 @@ export function startIntro(root: HTMLElement) {
   page.dataset.intro = "playing";
   video.muted = true;
   video.preload = "auto";
-  // Wait until frame zero and the page's initial paints have settled. On a
-  // busy first visit a fixed delay can expire during a long compositor frame.
-  // The same bounded fallback covers engines that defer preload until play().
+  // Let native preload finish on fast links. The last burst of bytes can
+  // briefly stall the compositor, even after canplaythrough has fired.
   let presented = false;
   let settleFrame = 0;
   signal.addEventListener("abort", () => cancelAnimationFrame(settleFrame), { once: true });
-  function needsBuffer() {
-    return video.buffered.length > 0 && video.buffered.end(0) < 4.5;
+  let startedAt = 0;
+  let stableSince = 0;
+  let previous = 0;
+  let quietTime = 220;
+  function prepare() {
+    startedAt = performance.now();
+    previous = 0;
+    clearTimeout(primeTimer);
+    cancelAnimationFrame(settleFrame);
+    settleFrame = 0;
+    watchdog = window.setTimeout(finish, 5500);
+    ready();
   }
   function ready() {
-    if (!presented || prepared || launched || video.readyState < video.HAVE_FUTURE_DATA) return;
-    if (needsBuffer()) return;
-    prepared = true;
-    let previous = 0;
-    let stableSince = 0;
-    function settle(now: number) {
-      if (launched || signal.aborted) return;
-      if (!previous || now - previous > 50) stableSince = now;
-      previous = now;
-      if (now - stableSince >= 180) play();
-      else settleFrame = requestAnimationFrame(settle);
+    if (launched || paused || document.hidden || signal.aborted || settleFrame) return;
+    const elapsed = performance.now() - startedAt;
+    const ranges = video.buffered;
+    const buffered = ranges.length ? ranges.end(0) : 0;
+    const loading = video.networkState === video.NETWORK_LOADING;
+    const decoded = presented && video.readyState >= video.HAVE_FUTURE_DATA;
+    // Some native players won't preload or report ranges until play().
+    // The fallback may relax the buffer goal, never the frame check.
+    const nativeStart = elapsed >= 2050 && (!buffered || !loading);
+    const complete = buffered >= video.duration - .04;
+    const canStream = elapsed >= 2800 && buffered >= 4.5;
+    if (!nativeStart && !(decoded && (complete || canStream))) {
+      previous = 0;
+      clearTimeout(primeTimer);
+      primeTimer = window.setTimeout(ready, 150);
+      return;
     }
+    clearTimeout(primeTimer);
     settleFrame = requestAnimationFrame(settle);
   }
-  video.addEventListener("canplaythrough", ready, { signal });
-  video.addEventListener("progress", ready, { signal });
+  function settle() {
+    settleFrame = 0;
+    if (launched || paused || document.hidden || signal.aborted) return;
+    // Use actual callback arrival time. A queued frame's timestamp can
+    // predate a long task that blocked presentation.
+    const now = performance.now();
+    if (!previous) stableSince = now;
+    else if (now - previous > 45) {
+      // A burst of delayed paints often follows decoder initialization.
+      // Require a longer quiet interval only on that cold path.
+      stableSince = now;
+      quietTime = 450;
+    }
+    previous = now;
+    if (now - stableSince >= quietTime) play();
+    else ready();
+  }
+  for (const name of ["canplay", "progress", "suspend"]) {
+    video.addEventListener(name, ready, { signal });
+  }
   if (typeof video.requestVideoFrameCallback === "function") {
     frameId = video.requestVideoFrameCallback(() => {
       frameId = undefined;
@@ -270,16 +313,6 @@ export function startIntro(root: HTMLElement) {
   } else {
     video.addEventListener("loadeddata", () => { presented = true; ready(); }, { signal });
   }
-  // A timer must not force a cold stream into the high-bitrate mural while
-  // bytes are still arriving. Native players can defer preload until play()
-  // or expose no ranges, so keep the kick-start for those paths.
-  if (!document.hidden) watchdog = window.setTimeout(finish, 5500);
-  primeTimer = window.setTimeout(function prime() {
-    if (needsBuffer() && video.networkState === video.NETWORK_LOADING) {
-      primeTimer = window.setTimeout(prime, 200);
-    } else {
-      play();
-    }
-  }, 2050);
   video.src = film.src;
+  if (!document.hidden) prepare();
 }

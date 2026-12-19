@@ -4,9 +4,9 @@ Updated 2026-12-19 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-19 December 2026, Kathmandu. The owner chose the simple Signature edition for main and Cloudflare Pages. Preserve it at codex/no-snake and the original metal-viper release 676e029 at codex/one-of-a-kind on GitHub. The original is also tagged locally as one-of-a-kind. Signature source aa592dd includes the centered film, two-line hero, Lenis scroll and GSAP background. See [film notes](film/README.md). Both build archives were verified under previews.local.
+19 December 2026, Kathmandu. Signature first-play and cache QA update. src/intro.ts waits for buffering and stable frame delivery, preserves native preload fallback, and aligns the signature landing with the score. CSS defers offscreen covers. Four MP4s unchanged. Added a preload race test and npm run qa:cdn to check Pages' separate edgeWorkerCacheAPI hits. See [live QA](film/README.md#live-delivery).
 
-Muted local QA passed for the build, diff, Impeccable, 1,200 centered signature frames, four video routes, 20 cache rules, seven Chromium and WebKit layouts, carousel, controls, inbox and two local saves. Desktop and phone Chrome dropped zero frames. Four WebKit tablet runs showed no waits or shifts. Physical iPad verification remains optional. Keep live form checks read-only unless delivery testing is requested.
+Build, asset hashes, muted controls including delayed preload, inbox mocks, 7 layouts in Chromium and WebKit and git diff --check passed locally. Cold Chrome had intermittent drops. Windows standby interrupted tablet QA. On resume even bare Chrome dropped 13 frames at about 56.6 Hz. Keep QA silent. Next verify the Git deployment and rerun live playback, delivery and form checks. Preserve original codex/one-of-a-kind at 676e029 and unrelated local film exports.
 
 ## Earlier intro release
 

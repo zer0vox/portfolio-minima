@@ -19,8 +19,27 @@ Review the two frame sheets and the four movies in `previews.local`. After appro
 
 Use `npm run dev` to edit. Add `?intro=1#top` to replay, or open `#projects` to bypass the film. The film starts muted. Reduced motion skips both the intro and the scroll effects. Use the local Pages setup in [backend/README.md](../backend/README.md) to test forms. The original viper tests apply only to the saved edition.
 
+The player waits for the first decoded frame and a steady sequence of paints on fast connections. It can stream after 2.8 seconds with at least 4.5 seconds buffered. Native players that defer preloading have a separate startup path. All paths keep the original movie dimensions, audio and playback rate.
+
 ```powershell
 npm run build
 npm run qa:motion
+npm run qa:intro -- --cold
+npm run qa:intro -- --controls
 npm run qa:intro -- webkit --tablets
 ```
+
+## Live delivery
+
+Build the deployed revision first. These checks use the files in `dist` to verify what Pages returns.
+
+```powershell
+$env:QA_ORIGIN = "https://sumip1.is-a.dev"
+npm run qa:assets
+node scripts/check-intro-ranges.mjs
+npm run qa:cdn
+```
+
+`qa:assets` checks file contents, HTTP revalidation and repeat browser visits. Pages can omit `CF-Cache-Status` and `Age` on the public response while [recording cache lookups separately](https://developers.cloudflare.com/cache/concepts/cache-responses/#noneunknown).
+
+`qa:cdn` reads Cloudflare account analytics using `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the environment. Keep the credentials out of the repo. It looks for hits on each current asset over the last 30 minutes and checks for errors delivered to visitors. The data can be sampled or delayed. If coverage is incomplete, check the deployed filenames, then retry after analytics catches up.
