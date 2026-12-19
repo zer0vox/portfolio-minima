@@ -4,9 +4,9 @@ Updated 2026-12-19 in Kathmandu. Keep this file current at meaningful milestones
 
 ## Current checkpoint
 
-19 December 2026, Kathmandu. Signature first-play and cache QA update. src/intro.ts waits for buffering and stable frame delivery, preserves native preload fallback, and aligns the signature landing with the score. CSS defers offscreen covers. Four MP4s unchanged. Added a preload race test and npm run qa:cdn to check Pages' separate edgeWorkerCacheAPI hits. See [live QA](film/README.md#live-delivery).
+19 December 2026, Kathmandu. Signature first-play and cache QA update. Initial Cloudflare preview cd3d089 revealed phone stalls with a partial 4.86 s buffer. Now wait through the 8 s signature cue on active downloads, keep the native deferred-preload path, stabilize frame timing and defer offscreen cover images. Four MP4s unchanged. See [live QA](film/README.md#live-delivery) for npm run qa:cdn.
 
-Build, asset hashes, muted controls including delayed preload, inbox mocks, 7 layouts in Chromium and WebKit and git diff --check passed locally. Cold Chrome had intermittent drops. Windows standby interrupted tablet QA. On resume even bare Chrome dropped 13 frames at about 56.6 Hz. Keep QA silent. Next verify the Git deployment and rerun live playback, delivery and form checks. Preserve original codex/one-of-a-kind at 676e029 and unrelated local film exports.
+Build, muted controls including a delayed preload regression, inbox mocks, 7 layouts in Chromium and WebKit and diff checks passed. Chromium Shell at 60 Hz passed local desktop, phone and both tablet orientations with zero drops or waits. After Windows standby installed Chrome also dropped 13 frames on a bare video at 56.6 Hz. Next confirm the new preview and production deployment, then rerun live tests silently. Keep the original codex/one-of-a-kind at 676e029 and unrelated local drafts intact.
 
 ## Earlier intro release
 

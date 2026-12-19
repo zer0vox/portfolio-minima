@@ -4,8 +4,9 @@ import { chromium, webkit } from "playwright";
 import { preview } from "vite";
 
 const webKit = process.argv.includes("webkit");
+const shell = process.argv.includes("--chromium-shell");
 const launch = () => webKit ? webkit.launch() :
-  chromium.launch({ channel: "chrome", args: ["--mute-audio"] });
+  chromium.launch({ channel: shell ? undefined : "chrome", args: ["--mute-audio"] });
 const server = process.env.QA_ORIGIN ? null :
   await preview({ preview: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
 const url = server ? server.resolvedUrls.local[0] : new URL("/", process.env.QA_ORIGIN).href;
@@ -169,7 +170,7 @@ async function checkPreload(browser) {
           setTimeout(() => {
             fullAt = performance.now();
             this.dispatchEvent(new Event("progress"));
-          }, 2200);
+          }, 3250);
         } },
         buffered: { get: () => ({ length: 1, end: () => fullAt ? 10 : 5 }) },
         duration: { get: () => 10 },

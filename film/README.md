@@ -19,12 +19,13 @@ Review the two frame sheets and the four movies in `previews.local`. After appro
 
 Use `npm run dev` to edit. Add `?intro=1#top` to replay, or open `#projects` to bypass the film. The film starts muted. Reduced motion skips both the intro and the scroll effects. Use the local Pages setup in [backend/README.md](../backend/README.md) to test forms. The original viper tests apply only to the saved edition.
 
-The player waits for the first decoded frame and a steady sequence of paints on fast connections. It can stream after 2.8 seconds with at least 4.5 seconds buffered. Native players that defer preloading have a separate startup path. All paths keep the original movie dimensions, audio and playback rate.
+The player waits for the first decoded frame, a steady sequence of paints and enough buffered footage to reach the signature handoff. Native players that defer preloading have a separate startup path. All paths keep the original movie dimensions, audio and playback rate.
 
 ```powershell
 npm run build
 npm run qa:motion
 npm run qa:intro -- --cold
+npm run qa:intro -- --chromium-shell --cold
 npm run qa:intro -- --controls
 npm run qa:intro -- webkit --tablets
 ```

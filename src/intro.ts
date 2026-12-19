@@ -273,9 +273,11 @@ export function startIntro(root: HTMLElement) {
     // Some native players won't preload or report ranges until play().
     // The fallback may relax the buffer goal, never the frame check.
     const nativeStart = elapsed >= 2050 && (!buffered || !loading);
-    const complete = buffered >= video.duration - .04;
-    const canStream = elapsed >= 2800 && buffered >= 4.5;
-    if (!nativeStart && !(decoded && (complete || canStream))) {
+    // The first 4.5 s contain only two thirds of the movie bytes. Wait
+    // through the last visible frame even if the network predicts smooth
+    // playback. The remaining score can load behind the signature.
+    const visibleFilm = buffered >= handoff / 30;
+    if (!nativeStart && !(decoded && visibleFilm)) {
       previous = 0;
       clearTimeout(primeTimer);
       primeTimer = window.setTimeout(ready, 150);
