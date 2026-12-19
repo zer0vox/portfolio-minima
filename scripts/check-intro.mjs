@@ -92,7 +92,7 @@ function observe(light) {
     report.frames = q?.totalVideoFrames;
     report.dropped = q?.droppedVideoFrames;
     report.cover = [v.clientWidth, v.clientHeight];
-    report.sceneDuringFilm = !!document.querySelector(".viper canvas[data-ready]");
+    report.sceneDuringFilm = document.documentElement.classList.contains("lenis");
     report.earlyText = getComputedStyle(document.querySelector("#name span")).opacity;
     report.start = document.querySelector(".intro-ink").getBoundingClientRect().toJSON();
   }).observe(document, { attributes: true, attributeFilter: ["data-intro"], subtree: true });
@@ -127,11 +127,9 @@ async function cold(width, height, light, film, dimensions) {
     assert(r.landing >= 7.92 && r.landing < 8.35, "Wrong handoff cue");
     assert(r.unlocked >= 8.95 && r.unlocked < 9.65, "Wrong unlock time");
     assert(Math.abs(r.start.x + r.start.width / 2 - width / 2) < 1);
-    // Compare with the full master independently of which file was served.
-    const plate = Math.max(width, height * (portrait ? 1080 / 2400 : 1920 / 1080));
-    assert(Math.abs(r.start.width - plate * (portrait ? .6726 : .3168)) < 1);
-    const y = height / 2 + plate * (portrait ? .02 * 2400 / 1080 : .035 * 1080 / 1920);
-    assert(Math.abs(r.start.y + r.start.height / 2 - y) < 1, "Signature shifted vertically");
+    const cover = Math.max(width / dimensions[0], height / dimensions[1]);
+    assert(Math.abs(r.start.width - 1080 * cover * (portrait ? .64 : .55)) < 1);
+    assert(Math.abs(r.start.y + r.start.height / 2 - height / 2) < 1, "Signature shifted vertically");
     assert.equal(r.earlyText, "0");
     assert.equal(r.sceneDuringFilm, false);
     assert.deepEqual(r.waits, [], "Playback stalled at " + r.waits.join(", "));
@@ -141,8 +139,8 @@ async function cold(width, height, light, film, dimensions) {
     assert(await page.evaluate(() => !document.getElementById("root").inert));
     assert.deepEqual(await page.locator(".signature svg").boundingBox(),
       { x: r.end.x, y: r.end.y, width: r.end.width, height: r.end.height });
-    await page.locator(".viper button").waitFor({ state: "visible" });
-    await page.locator('.viper canvas[data-ready], .viper img[src*="viper-idle-"]').waitFor({ state: "visible" });
+    await page.locator("html.lenis .hero-dial").waitFor({ state: "visible" });
+    assert.equal(await page.locator(".viper, .hero canvas").count(), 0);
     await page.locator(".view-projects").click();
     await page.locator("dialog[open]").waitFor();
     await page.keyboard.press("Escape");
@@ -172,12 +170,10 @@ async function controls() {
     assert(await video.evaluate(v => v.muted && v.paused));
     await page.locator("#intro-pause").tap();
     await page.waitForFunction(t => document.querySelector("video").currentTime > t + .1, at);
-    const heroReady = () => page.locator('.viper canvas[data-ready], .viper img[src*="viper-idle-"]')
+    const heroReady = () => page.locator('html.lenis .hero-dial')
       .waitFor({ state: "visible" });
     await page.locator("#intro-skip").tap();
     await page.locator("#intro").waitFor({ state: "hidden" });
-    // Let the newly unblocked hero finish its lazy requests before disposing
-    // the document. WebKit reports a cancelled fallback fetch as a page error.
     await heroReady();
     await page.waitForLoadState("networkidle");
     assert.equal(films.size, 1);

@@ -52,7 +52,7 @@ $env:QA_ORIGIN = "http://127.0.0.1:8790"
 node scripts/check-contact.mjs
 node scripts/check-intro-ranges.mjs
 node scripts/check-assets.mjs
-node scripts/check-viper-input.mjs
+node scripts/check-motion.mjs
 node scripts/check-intro.mjs webkit --tablets --cold
 ```
 

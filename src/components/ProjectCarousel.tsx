@@ -39,6 +39,7 @@ export default function ProjectCarousel({ index, onSelect, onClose, onFeedback }
   return (
     <dialog
       ref={dialog}
+      data-lenis-prevent=""
       aria-label="Project carousel"
       onCancel={onClose}
       onKeyDown={(event) => {

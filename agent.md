@@ -1,20 +1,20 @@
 # Portfolio handoff
 
-Updated 2026-12-18 in Kathmandu. Keep this file current at meaningful milestones, before a context handoff, and when work stops. Start by reading it and checking the working tree. Preserve unrelated edits.
+Updated 2026-12-19 in Kathmandu. Keep this file current at meaningful milestones, before a context handoff, and when work stops. Start by reading it and checking the working tree. Preserve unrelated edits.
 
 ## Current checkpoint
 
-18 December 2026, Kathmandu. Implemented the lazy contact and feedback forms, carousel preselection, D1 inbox, Turnstile, mail leases, retention and the private Apps Script source. Separate Cloudflare preview and production D1 schemas and bindings are configured. Google granted script.projects but the account API is off. The owner has the settings link. Complete creation in the private inbox-app directory, upload backend/google, authorize setupInbox and confirm a fresh mail_status row. See [operations](backend/README.md). Never commit secrets.
+19 December 2026, Kathmandu. Preserved main 676e029 as local tag one-of-a-kind. The codex/no-snake branch has the signature film, original two-line name, Lenis scroll and GSAP landscape and dial. See [film notes](film/README.md). Verified both ZIPs under previews.local. Local Pages previews started on 5173 (signature) and 5174 (original), with isolated test databases. Append /?intro=1#top to replay. No push or deployment. Production and Gmail are unchanged.
 
-Local build, in-memory API and stub mail tests, real local D1 form saves, four browser sizes, UI detector, film ranges, cache and viper input passed. The first WebKit light landscape clock check missed the 250 ms threshold and passed at 49 ms on repeat. Confirm final regression results before GitHub and Pages deployment. Tests must stay muted.
+Muted checks passed for the build, diff, Impeccable, 1,200 frames with centered ink, all four video routes, 20 cache rules, seven layouts each in Chromium and WebKit, controls, carousel, inbox and two local test saves. After adjusting the handoff, final isolated Chrome desktop and phone runs dropped zero frames. Four WebKit tablet runs had no waits or shifts and 17–85 ms peak lag. WebKit cannot count frames here. Physical iPad verification remains optional. No live tests sent.
 
-## Last live release
+## Earlier intro release
 
 18 December 2026, Kathmandu. GitHub main 6031499 and both Cloudflare Pages domains serve index-CRxom3WJ.js. Cut VIII uses unchanged camera coordinates, native tablet crops and bounded buffering. Only the four hashed movies use the range handler. Both live domains answered the two-byte probe with HTTP 206. Keep QA silent. See [QA notes](planned/viper-hero/qa.md).
 
 Build and diff checks passed. Live sumip1.is-a.dev passed 24 byte-range cases, 23 cache rules, warm browser reuse (0 bytes for 11 assets), controls, viper input and all four WebKit tablet runs plus a light landscape repeat. No waits or shifts. Peak WebKit clock lag 47–152 ms. Windows WebKit has no frame counts here. Cloudflare did not report edge hits. Chrome had no waits but dropped 14–19 frames per live run, and also dropped frames on a bare movie. A blank Chrome tab measured 56.3 Hz. Next verify on physical iPad Safari and retest Chrome on an independent display. No deployment pending.
 
-## Where to resume
+## Original edition references (one-of-a-kind)
 
 - The source is the user's 1376 × 752 PNG named `xPRPBw5QIq08rhZuCKsdemN65gCfneKyn2M3hyAfkAU.png` in Downloads. The original file remains unchanged.
 - `models/build_viper.py` builds the model offline. With NumPy, SciPy, Pillow, ModernGL, OpenGL 3.3 and FFmpeg available, run the following from the repository root in PowerShell. Omit `--turntable` if FFmpeg is unavailable.

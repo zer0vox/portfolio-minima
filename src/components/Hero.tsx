@@ -1,34 +1,24 @@
-import { useEffect, useRef } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { profile } from "../data";
-import poster from "../assets/metal-viper.webp";
-import { connectViper } from "./viperInteraction";
 
-function MetalViper() {
-  const surface = useRef<HTMLCanvasElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    // The poster is the first pose. Don't compete with the video decoder
-    // for GPU time or bandwidth before the interactive hero is revealed.
-    let disconnect: (() => void) | undefined;
-    const connect = () => {
-      if (surface.current && trigger.current) disconnect = connectViper(surface.current, trigger.current);
-    };
-    if (document.documentElement.hasAttribute("data-intro")) {
-      window.addEventListener("introend", connect, { once: true });
-    } else connect();
-    return () => {
-      window.removeEventListener("introend", connect);
-      disconnect?.();
-    };
-  }, []);
-
+// The two sets of graduations use a single circle each.
+function Instrument() {
   return (
-    <div className="viper">
-      <canvas ref={surface} aria-hidden="true" />
-      <img src={poster} alt="A coiled silver horned viper, my Metal Snake zodiac sign" width="1152" height="864" />
-      <button ref={trigger} type="button" hidden aria-label="Let the viper slip away" />
+    <div className="hero-art" aria-hidden="true">
+      <div className="hero-landscape" />
+      <svg className="hero-dial" viewBox="-400 -400 800 800" fill="none" stroke="currentColor">
+        <circle r="381" strokeWidth=".65" />
+        <circle r="356" strokeWidth=".7" />
+        <circle r="351" strokeWidth="8" pathLength="360" strokeDasharray=".11 1.89" />
+        <circle r="344" strokeWidth="20" pathLength="360" strokeDasharray=".16 14.84" />
+        <circle r="313" strokeWidth=".65" />
+        <g fill="currentColor" stroke="none">
+          <circle cy="-381" r="3.5" />
+          <circle cx="381" r="3.5" />
+          <circle cy="381" r="3.5" />
+          <circle cx="-381" r="3.5" />
+        </g>
+      </svg>
     </div>
   );
 }
@@ -37,7 +27,7 @@ export default function Hero({ onViewProjects }: { onViewProjects: () => void })
   return (
     <section id="top" className="hero" aria-labelledby="name">
       <div className="hero-stage">
-        <MetalViper />
+        <Instrument />
         <h1 id="name">
           <span>{profile.firstName}</span>{" "}
           <span>{profile.lastName}</span>

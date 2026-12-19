@@ -38,6 +38,8 @@ for (const path of ["/projects", "/assets/unknown.webp", "/Sumip_Chaudhary_CV.pd
 }
 
 const outputs = await readdir("dist/assets");
+assert(!outputs.some(name => /viper|snake/i.test(name)), "Found retired hero assets");
+assert(!/viper|snake/i.test(html), "Found retired hero markup");
 const edgeChecks = [];
 for (const file of outputs) {
   const response = await fetch(origin + "/assets/" + file);
@@ -45,7 +47,7 @@ for (const file of outputs) {
   const directives = response.headers.get("cache-control")?.split(/,\s*/).sort();
   assert.deepEqual(directives, ["immutable", "max-age=31536000", "public"], file);
   assert(Buffer.from(await response.arrayBuffer()).equals(await readFile("dist/assets/" + file)), file);
-  if (response.headers.has("cf-ray") && /^(viper-(scales|motion)|kurten)-/.test(file)) {
+  if (response.headers.has("cf-ray") && /^(night|kurten)-/.test(file)) {
     // A second GET from Node goes back to Cloudflare without a browser cache.
     const repeat = await fetch(response.url);
     assert.equal(repeat.status, 200);
@@ -63,18 +65,15 @@ if (edgeChecks.length) {
   }
 }
 const media = new Set();
-const fallback = new Set();
 let bytes = 0;
 for (const source of await readdir("src/assets", { recursive: true })) {
-  if (!/\.(webp|bin|woff2)$/.test(source)) continue;
+  if (!/\.(webp|bin|woff2)$/.test(source) || source.includes("viper")) continue;
   const ext = extname(source);
   const file = outputs.find(f => f.startsWith(basename(source, ext) + "-") && f.endsWith(ext));
   assert(file, "Missing output for " + source);
   const original = await readFile("src/assets/" + source);
   assert(original.equals(await readFile("dist/assets/" + file)), "Changed bytes for " + source);
-  if (/^viper-(idle|exit)-/.test(file)) {
-    fallback.add("/assets/" + file);
-  } else if (ext !== ".woff2") {
+  if (ext !== ".woff2" && source !== "night-portrait.webp") {
     media.add("/assets/" + file);
     bytes += original.length;
   }
@@ -96,13 +95,11 @@ try {
     };
     page.on("request", recordMovie);
     await page.goto(origin);
-    await page.waitForSelector(".viper canvas[data-ready]");
+    await page.waitForSelector("html.lenis .hero-dial");
     page.off("request", recordMovie);
     assert.equal(requestedMovies.size, visit === "cold" ? 1 : 0, visit + " visit movie requests");
     if (visit === "cold") assert.match([...requestedMovies][0], /\/intro-desktop-/);
     await page.evaluate(() => document.fonts.ready);
-    const poster = await page.locator(".viper img").evaluate(img => img.currentSrc);
-    assert.equal(poster, await page.locator('link[rel=preload][as=image]').evaluate(link => link.href));
     const grid = page.locator(".project-grid img");
     const covers = await grid.evaluateAll(images => images.map(img => img.src));
     assert.equal(new Set(covers).size, 6);
@@ -122,14 +119,14 @@ try {
     }
     const resources = await page.evaluate(() => performance.getEntriesByType("resource")
       .map(entry => ({ path: new URL(entry.name).pathname, transferred: entry.transferSize })));
-    assert(!resources.some(entry => fallback.has(entry.path)), "3D page downloaded fallback clips");
+    assert(!resources.some(({path}) => /viper|snake|night-portrait/i.test(path)), "Unused media download");
     for (const path of media) {
       const entries = resources.filter(entry => entry.path === path);
       assert(entries.length, "Never loaded " + path);
       const transfers = entries.filter(entry => entry.transferred > 0);
       assert.equal(transfers.length, visit === "cold" ? 1 : 0, visit + " " + path);
     }
-    console.log(`PASS ${visit} visit, ${media.size} snake and project assets, ${visit === "cold" ? bytes : 0} source bytes fetched`);
+    console.log(`PASS ${visit} visit, ${media.size} landscape and project assets, ${visit === "cold" ? bytes : 0} source bytes fetched`);
     await page.goto("about:blank");
   }
   assert.deepEqual(errors, []);
@@ -137,11 +134,11 @@ try {
   const requested = [];
   reduced.on("request", request => requested.push(new URL(request.url()).pathname));
   await reduced.goto(origin);
-  await reduced.locator(".viper img").evaluate(img => img.decode());
+  await reduced.locator(".hero-dial").waitFor();
   await reduced.locator(".view-projects").click();
   await reduced.locator("dialog[open]").waitFor();
-  assert(!requested.some(url => /\/assets\/viper(Scene|-)/.test(url)), "Unneeded animation download");
-  console.log("PASS reduced motion uses the poster and skips the 3D scene");
+  assert(!requested.some(url => /viper|\/motion-|\.mp4$/i.test(url)), "Unneeded animation download");
+  console.log("PASS reduced motion skips the film and scroll animations");
 } finally {
   await browser.close();
 }

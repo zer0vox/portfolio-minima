@@ -1,4 +1,5 @@
 @import "tailwindcss" source("./");
+@import "lenis/dist/lenis.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
@@ -55,7 +56,8 @@
   --font-sans: "PP Neue Montreal", "Helvetica Neue", Arial, sans-serif;
 }
 
-html { scroll-behavior: smooth; scrollbar-color: var(--muted) var(--bg); }
+html:not(.lenis) { scroll-behavior: smooth; }
+html { scrollbar-color: var(--muted) var(--bg); }
 body {
   background: var(--bg);
   color: var(--fg);
@@ -116,6 +118,7 @@ section[id], footer[id] { scroll-margin-top: 4.25rem; }
 #intro.signing .intro-controls:not(:focus-within,:hover) { opacity: 0; transition: opacity .3s; }
 [data-intro="landing"] #intro { opacity: 0; pointer-events: none; }
 [data-intro="landing"] .signature svg { visibility: hidden; }
+[data-intro="landing"] .hero-stage { background-color: #030303; }
 .intro-ink {
   position: fixed;
   z-index: 50;
@@ -245,8 +248,7 @@ section[id], footer[id] { scroll-margin-top: 4.25rem; }
   .signature svg { height: 1.85rem; }
 }
 
-/* The baseline of the artwork is shared with the top edge of SUMIP.
-   The letters always paint in front of the viper, including on resize. */
+/* The name stays on the central axis. Only the artwork follows scroll. */
 .hero {
   /* Reserve room for stacked controls on narrow screens, then smoothly
      lower the minimum from 36rem to 20rem as the viewport widens. */
@@ -259,44 +261,42 @@ section[id], footer[id] { scroll-margin-top: 4.25rem; }
   overflow: hidden;
   isolation: isolate;
 }
-.viper {
-  /* Use one continuous size curve across portrait and landscape. Avoid
-     a transformed parent so only the hit target sits over the title. */
-  --size: min(106vw, calc(var(--hero-height) * .935), calc(var(--hero-height) * 1.09 - 8rem));
+.hero-art, .hero-landscape {
   position: absolute;
-  top: calc(var(--name-top) - var(--size) * 9 / 16);
-  left: calc(50% - var(--size) / 2);
-  width: var(--size);
-  aspect-ratio: 4 / 3;
+  inset: 0;
   pointer-events: none;
 }
-.viper > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-.viper canvas:not([data-ready]), .viper canvas[data-ready] + img { visibility: hidden; }
-:root:not(.dark) .viper > :is(img, canvas:not([data-shadow])) { filter: drop-shadow(0 8px 7px rgb(12 12 14 / 18%)); }
-.viper button {
+.hero-art {
+  color: #a58e60;
+  background-color: var(--bg);
+}
+.hero-landscape {
+  inset: -3% -3% -4%;
+  background: url("./assets/night.webp") center / cover no-repeat;
+  mask-image: linear-gradient(transparent 3%, #000 17%, #000 74%, transparent 96%);
+  opacity: .82;
+}
+.hero-dial {
   position: absolute;
-  z-index: 1;
-  inset: 20% 6% 25%;
-  border-radius: 18%;
-  pointer-events: auto;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  top: var(--name-top);
+  left: 50%;
+  translate: -50% -50%;
+  width: min(92vw, calc(var(--hero-height) * .8), calc(var(--hero-height) - 8.25rem));
+  aspect-ratio: 1;
+  opacity: .42;
 }
-/* Follow the two coils down to the top of SUMIP. Leave the complete
-   outline visible when a keyboard user focuses the button. */
-.viper button:not(:focus-visible) {
-  clip-path: polygon(0 57%, 6% 37%, 18% 27%, 32% 27%, 35% 9%, 44% 0,
-    60% 0, 96% 11%, 100% 24%, 100% 48%, 95% 58%, 82% 58%, 84% 83%,
-    76% 100%, 10% 100%, 0 87%);
+:root:not(.dark) .hero-art { color: #705937; }
+:root:not(.dark) .hero-landscape { filter: invert(1) grayscale(1); opacity: .48; }
+@media (orientation: portrait) {
+  .hero-landscape { background-image: url("./assets/night-portrait.webp"); }
 }
-.viper button:focus-visible { outline-color: var(--accent); }
 .hero h1 {
   position: absolute;
   top: var(--name-top);
-  transform: translateY(-.055em);
+  transform: translateY(-50%);
   width: 100%;
   color: var(--accent);
-  font: 800 min(14.35vw, calc(var(--hero-height) * .213), calc(var(--hero-height) * .27 - 2.25rem))/.825 "Montreal Display", Arial, sans-serif;
+  font: 800 min(14.35vw, calc(var(--hero-height) * .255), calc(var(--hero-height) * .4 - 4.5rem))/.825 "Montreal Display", Arial, sans-serif;
   text-align: center;
   letter-spacing: -.035em;
 }
@@ -334,7 +334,9 @@ section[id], footer[id] { scroll-margin-top: 4.25rem; }
 .view-projects:hover svg { transform: translate(2px, -2px); }
 .scroll-link:hover svg { transform: translateY(4px); }
 @media (max-width: 26rem), (max-aspect-ratio: 4/5), (max-width: 38rem) and (min-height: 34rem) and (max-aspect-ratio: 1/1) {
-  .hero h1 { font-size: min(14.35vw, calc(var(--hero-height) * .13)); }
+  .hero { --name-top: 45%; }
+  .hero-dial { width: min(92vw, calc(var(--hero-height) * .52)); }
+  .hero h1 { font-size: min(14.35vw, calc(var(--hero-height) * .19)); }
   .hero-foot {
     inset: 72% 0 max(.8rem, env(safe-area-inset-bottom));
     display: flex;
@@ -343,6 +345,7 @@ section[id], footer[id] { scroll-margin-top: 4.25rem; }
     text-align: center;
   }
   .hero-foot p { font-size: 1rem; }
+  .dark .hero-foot { text-shadow: 0 1px 5px #030303; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 36rem) {
   .masthead { padding-top: .625rem; }
@@ -350,6 +353,6 @@ section[id], footer[id] { scroll-margin-top: 4.25rem; }
   .hero-foot { bottom: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html:not(.lenis) { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

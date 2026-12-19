@@ -24,30 +24,26 @@ function smoothstep(start: number, end: number, value: number) {
   return t * t * (3 - 2 * t);
 }
 
-// The last shot of Cut VIII, expressed in live page coordinates. See
-// planned/viper-hero/film/source/grade.frag, landing(). The video is centered
-// with object-fit: cover, so its image can be larger than the viewport.
+// Lift the last encoded signature into the real header, accounting for object-fit: cover.
 function revealHome(video: HTMLVideoElement, mark: SVGSVGElement, film: ReturnType<typeof selectFilm>) {
   const box = video.getBoundingClientRect();
   const target = mark.getBoundingClientRect();
-  // WebKit can report the scaled presentation size after playback starts.
-  // The original master determines the ink's extent and offset even when
-  // the decoder is reading just the portion that fits a tablet.
-  const portrait = film.height > film.width;
+  // All four cuts use the same short-edge scale as film/orrery.frag.
   const cover = Math.max(box.width / film.width, box.height / film.height);
-  const width = (portrait ? 1080 : 1920) * cover;
-  const span = (portrait ? .69 : .325) * (1.06 - .09 * smoothstep(191, 248, handoff));
+  const width = 1080 * cover * (film.height > film.width ? .64 : .55);
   const x = box.left + box.width / 2 - (target.left + target.width / 2);
-  const y = box.top + box.height / 2 + (portrait ? .02 * 2400 : .035 * 1080) * cover
-    - (target.top + target.height / 2);
-  const scale = width * span / target.width;
+  const y = box.top + box.height / 2 - (target.top + target.height / 2);
+  const scale = width / target.width;
   const accent = getComputedStyle(mark).color;
-  const background = getComputedStyle(document.body).backgroundColor;
   const animations: Animation[] = [];
+  // Use one clock even if WebKit promotes these layers on different frames.
+  const start = document.timeline.currentTime;
   function animate(node: Element, frames: Keyframe[], from: number, to: number, easing = "linear") {
-    animations.push(node.animate(frames, {
+    const animation = node.animate(frames, {
       duration: (to - from) * frame, delay: (from - handoff) * frame, fill: "backwards", easing,
-    }));
+    });
+    if (start !== null) animation.startTime = start;
+    animations.push(animation);
   }
 
   // Use the header path at full ink resolution without resizing the live
@@ -55,7 +51,7 @@ function revealHome(video: HTMLVideoElement, mark: SVGSVGElement, film: ReturnTy
   const ink = mark.cloneNode(true) as SVGSVGElement;
   ink.classList.add("intro-ink");
   Object.assign(ink.style, {
-    width: width * span + "px",
+    width: width + "px",
     left: target.left + target.width / 2 + "px",
     top: target.top + target.height / 2 + "px",
     transform: `scale(${1 / scale})`,
@@ -72,19 +68,16 @@ function revealHome(video: HTMLVideoElement, mark: SVGSVGElement, film: ReturnTy
   path[0].color = path[10].color = "#c3e41d";
   path[23].color = accent;
   animate(ink, path, 240, 263);
-  if (!document.documentElement.classList.contains("dark")) {
-    animate(document.body, [{ backgroundColor: "#030303" }, { backgroundColor: background }], 247, 263, "ease-in-out");
-  }
   document.querySelectorAll("#name span").forEach((line, i) => {
     animate(line, [
       { opacity: 0, transform: "translateY(.055em)" },
       { opacity: 1, transform: "translateY(0)" },
     ], 250 + i * 2, 263 + i * 2, "ease-in-out");
   });
-  // Fade the original pose in place, keeping the coil registered to SUMIP.
-  animate(document.querySelector(".viper")!, [{ opacity: 0 }, { opacity: 1 }], 257, 272, "ease-in-out");
+  // Fade the whole painting, including the light paper, as one composite.
+  animate(document.querySelector(".hero-art")!, [{ opacity: 0 }, { opacity: 1 }], 247, 270, "ease-out");
   for (const part of document.querySelectorAll(".menu, .header-actions, .hero-foot")) {
-    animate(part, [{ opacity: 0 }, { opacity: 1 }], 261, 273, "ease-in-out");
+    animate(part, [{ opacity: 0 }, { opacity: 1 }], 260, 270, "ease-in-out");
   }
   return animations;
 }
@@ -137,17 +130,28 @@ export function startIntro(root: HTMLElement) {
     unlock();
   }
 
+  function completeLanding() {
+    if (page.dataset.intro !== "landing") return;
+    // WebKit can defer animation.finished while compositing the first
+    // high-DPI frame. Settle every layer together before enabling input.
+    for (const animation of animations) animation.finish();
+    clearTimeout(watchdog);
+    watchdog = window.setTimeout(finish, 1600);
+    unlock();
+  }
+
   function land() {
     if (page.dataset.intro !== "playing" || paused || document.hidden) return;
     const mark = root.querySelector<SVGSVGElement>(".signature svg");
     if (!mark || !mark.clientWidth || !video.videoWidth) return finish();
     clearTimeout(watchdog);
-    watchdog = window.setTimeout(finish, 2600);
     animations = revealHome(video, mark, film);
     page.dataset.intro = "landing";
     layer.inert = true;
-    // Keep the remaining score on its original clock under the live page.
-    Promise.all(animations.map(animation => animation.finished)).then(unlock, finish);
+    // The final cue lasts 30 frames. Keep the tail of the score playing
+    // without leaving an inert page if the compositor is slow to report.
+    watchdog = window.setTimeout(completeLanding, 1050);
+    Promise.all(animations.map(animation => animation.finished)).then(completeLanding, finish);
   }
 
   function checkFrame(_: number, { mediaTime }: VideoFrameCallbackMetadata) {
@@ -207,6 +211,7 @@ export function startIntro(root: HTMLElement) {
   video.addEventListener("ended", finish, { signal });
   video.addEventListener("error", finish, { signal });
   function progress() {
+    if (page.dataset.intro === "landing" && video.currentTime >= 9.08) return completeLanding();
     if (paused || document.hidden || page.dataset.intro !== "playing") return;
     if (video.currentTime >= handoff / 30) return land();
     if (video.currentTime > 7.4) layer.classList.add("signing");
@@ -224,7 +229,7 @@ export function startIntro(root: HTMLElement) {
   video.addEventListener("playing", progress, { signal });
   video.addEventListener("timeupdate", progress, { signal });
 
-  try { sessionStorage.setItem("signature-viii", "seen"); } catch { /* private browsing */ }
+  try { sessionStorage.setItem("signature-orrery", "seen"); } catch { /* private browsing */ }
   root.inert = true;
   layer.hidden = false;
   page.dataset.intro = "playing";

@@ -11,7 +11,6 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/montreal-display.woff2" crossorigin />
-    <link rel="preload" as="image" href="/src/assets/metal-viper.webp" fetchpriority="high" />
     <script>
       try {
         if (localStorage.getItem("theme") === "light") document.documentElement.classList.remove("dark")
@@ -20,7 +19,7 @@
       // the app bundle fails, the document is still readable and scrollable.
       const connection = navigator.connection
       let seen = false
-      try { seen = sessionStorage.getItem("signature-viii") === "seen" } catch {}
+      try { seen = sessionStorage.getItem("signature-orrery") === "seen" } catch {}
       if (location.pathname === "/" && (!location.hash || location.hash === "#top")
           && (!seen || new URLSearchParams(location.search).get("intro") === "1")
           && !matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)").matches
@@ -48,7 +47,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <div id="intro" role="region" aria-label="The Signature VIII, a ten-second film of the metal viper" hidden>
+    <div id="intro" role="region" aria-label="The Signature, a ten-second film of ink landscapes and brass rings" hidden>
       <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
       <div class="intro-controls">
         <button type="button" id="intro-skip">Skip intro
